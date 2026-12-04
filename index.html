@@ -68,6 +68,7 @@ label.c{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
 .pal .pc{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.1;color:var(--mute)}
 .pal .pc.sel{color:var(--ink);font-weight:700}
 .pal .pc{position:relative}.pal .bn{position:absolute;left:-3px;top:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--teal);color:#fff;font:600 11px/18px Mitr,sans-serif;font-style:normal;z-index:1}
+.prog .boxt,.run .boxt{font-size:15px;padding:1px 8px;background:var(--teal);color:#fff}
 .boxt{display:inline-block;background:var(--teal2);color:var(--teal);border-radius:8px;padding:0 6px;font-weight:600;margin-right:4px;white-space:nowrap}
 .boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.boxes div{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:10px;padding:6px 10px;font-size:14px}.boxes b{font:600 22px Mitr,sans-serif;color:var(--teal);min-width:1.4em;text-align:right}.boxes .bead{width:28px;height:28px}
 .pal h4{grid-column:1/-1;margin:6px 0 0;font:500 13px Mitr,Sarabun,sans-serif;color:var(--mute);display:flex;gap:6px;align-items:center}.pal h4:first-child{margin-top:0}
@@ -473,6 +474,11 @@ function fam(o){const [h,s_,l]=o.hsl||(o.hsl=hsl(o.rgb));if(s_<0.14||l>0.94||l<0
 const byColour=l=>l.slice().sort((a,b)=>FAM.indexOf(fam(a))-FAM.indexOf(fam(b))||b.hsl[2]-a.hsl[2]);
 /* storage boxes: S.boxes[brand] = colour keys in the order the boxes stand on the shelf */
 function boxNo(k){const o=COL[k],a=o&&S.boxes&&S.boxes[o.brand];const i=a?a.indexOf(k):-1;return i+1}
+/* every colour in a pattern always gets a box: first time from stock (sorted by colour), then new colours go at the end */
+function ensureBoxes(p){const b=p.brand;let a=S.boxes[b]||[],ch=false;
+ if(!a.length){a=byColour(BR[b].filter(o=>(S.inv[o.k]||0)>0)).map(o=>o.k);ch=a.length>0}
+ const miss=byColour([...new Set(p.cells)].map(k=>COL[k]).filter(o=>o&&o.brand===b&&!a.includes(o.k)));
+ if(miss.length){a=a.concat(miss.map(o=>o.k));ch=true}if(ch){S.boxes[b]=a;touchSet()}}
 const boxTag=k=>{const n=boxNo(k);return n?`<span class="boxt">${esc(t('boxN',{n}))}</span>`:''};
 
 /* ---------- state ---------- */
@@ -551,7 +557,7 @@ const TOOLS=['pen','eraser','fill','pick','line','rect','rectF','ellipse','pan']
 function renderTools(){$('#tools').innerHTML=TOOLS.map((k,i)=>(i===4||i===8?'<div class="sep"></div>':'')+`<button class="tool${S.tool===k?' on':''}" data-tool="${k}" title="${esc(t(k))}" aria-label="${esc(t(k))}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></button>`).join('');$('#stage').classList.toggle('pan',S.tool==='pan')}
 function draw(prev){if(!P)return;const z=S.zoom;g=sizeCv(cv,P.w*z,P.h*z);drawPat(g,P,z,{prev,sym:S.sym})}
 function counts(p){const m={};for(const k of p.cells)if(k)m[k]=(m[k]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1])}
-function renderSide(){const c=COL[S.color];$('#curB').style.setProperty('--c',c?c.hex:'#ccc');$('#curN').textContent=c?nm(c):'';$('#curC').innerHTML=c?boxTag(c.k)+esc(`${c.code} · ${brandName(c.brand)} · ${c.hex}`):'';
+function renderSide(){ensureBoxes(P);const c=COL[S.color];$('#curB').style.setProperty('--c',c?c.hex:'#ccc');$('#curN').textContent=c?nm(c):'';$('#curC').innerHTML=c?boxTag(c.k)+esc(`${c.code} · ${brandName(c.brand)} · ${c.hex}`):'';
  const bs=$('#brand');bs.innerHTML=BRANDS.map(b=>`<option value="${b}"${b===P.brand?' selected':''}>${esc(brandName(b))}</option>`).join('');
  const q=$('#palQ').value.trim().toLowerCase(),list=BR[P.brand].filter(o=>!q||o.code.toLowerCase().includes(q)||o.en.toLowerCase().includes(q)||o.th.includes(q));
  const own=BR[P.brand].filter(o=>S.inv[o.k]>0),useSet=new Set(P.cells),onlyOwn=S.palOwn&&own.length>0;
@@ -711,13 +717,13 @@ $('#imake').onclick=()=>{if(!IRES)return;const p=newProj($('#iname').value.trim(
 const bcv=$('#bcv');let bz=LS.get('bz',16),bFocus=null,bDrag=null,bMode=LS.get('bmode','tick'),bUndo=[];
 function pushB(){bUndo.push({d:P.done.slice(),r:P.row});if(bUndo.length>60)bUndo.shift()}
 function boardInfo(){const B=P.board,bx=Math.ceil(P.w/B),by=Math.ceil(P.h/B),i=clamp(P.bsel,0,bx*by-1),x0=(i%bx)*B,y0=Math.floor(i/bx)*B;return{B,bx,by,i,x0,y0,x1:Math.min(P.w,x0+B),y1:Math.min(P.h,y0+B)}}
-function renderBuild(){const b=boardInfo();$('#bBoard').innerHTML=Array.from({length:b.bx*b.by},(_,i)=>`<option value="${i}"${i===b.i?' selected':''}>${esc(t('boardN'))} ${i+1} / ${b.bx*b.by}</option>`).join('');
+function renderBuild(){ensureBoxes(P);const b=boardInfo();$('#bBoard').innerHTML=Array.from({length:b.bx*b.by},(_,i)=>`<option value="${i}"${i===b.i?' selected':''}>${esc(t('boardN'))} ${i+1} / ${b.bx*b.by}</option>`).join('');
  P.row=clamp(P.row,0,b.y1-b.y0-1);const ry=b.y0+P.row;
  const z=bz,gb=sizeCv(bcv,P.w*z,P.h*z);drawPat(gb,P,z,{sym:$('#bSym').checked,done:true,focus:bFocus,region:b.bx*b.by>1?(x,y)=>x>=b.x0&&x<b.x1&&y>=b.y0&&y<b.y1:null,rowBox:[b.x0,ry,b.x1]});
  const tot=P.cells.filter(Boolean).length,dn=P.cells.reduce((s,k,i)=>s+(k&&P.done[i]?1:0),0);$('#bBar').style.width=(tot?dn/tot*100:0)+'%';$('#bProg').textContent=`${fmt(dn)} / ${fmt(tot)} ${t('done')} · ${tot?Math.round(dn/tot*100):0}%`;
  $('#rowT').textContent=`${t('row')} ${P.row+1} ${t('of')} ${b.y1-b.y0}${b.bx*b.by>1?` · ${t('boardN')} ${b.i+1}`:''}`;
  const runs=[];let last=null;for(let x=b.x0;x<b.x1;x++){const k=P.cells[ry*P.w+x]||'',d=P.done[ry*P.w+x]?1:0;if(last&&last.k===k){last.n++;last.d+=d}else{last={k,n:1,d,x};runs.push(last)}}
- const sm=symMap(P);$('#rowG').innerHTML=runs.some(r=>r.k)?runs.map(r=>r.k&&COL[r.k]?`<button class="run${r.d===r.n?' ok':''}" data-rx="${r.x}" data-rn="${r.n}"><span class="bead" style="--c:${COL[r.k].hex}"></span><b>${r.n}×</b> ${esc(COL[r.k].code)} <span class="muted">${esc(nm(COL[r.k]))} [${esc(sm[r.k])}]</span></button>`:`<span class="run" style="padding-left:12px"><b>${r.n}×</b> <span class="muted">${esc(t('empty'))}</span></span>`).join(''):`<span class="muted">${esc(t('rowEmpty'))}</span>`;
+ const sm=symMap(P);$('#rowG').innerHTML=runs.some(r=>r.k)?runs.map(r=>r.k&&COL[r.k]?`<button class="run${r.d===r.n?' ok':''}" data-rx="${r.x}" data-rn="${r.n}"><span class="bead" style="--c:${COL[r.k].hex}"></span>${boxTag(r.k)}<b>${r.n}×</b> ${esc(COL[r.k].code)} <span class="muted">${esc(nm(COL[r.k]))} [${esc(sm[r.k])}]</span></button>`:`<span class="run" style="padding-left:12px"><b>${r.n}×</b> <span class="muted">${esc(t('empty'))}</span></span>`).join(''):`<span class="muted">${esc(t('rowEmpty'))}</span>`;
  const per={};P.cells.forEach((k,i)=>{if(!k)return;const o=per[k]||(per[k]={n:0,d:0});o.n++;if(P.done[i])o.d++});
  $('#bCols').innerHTML=Object.entries(per).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>{const o=COL[k];return o?`<div class="pr"><button class="prog${bFocus===k?' on':''}" data-bf="${k}"><span class="bead" style="--c:${o.hex}"></span><span>${boxTag(k)}${esc(o.code)} ${esc(nm(o))} [${esc(sm[k])}]<span class="bar" style="display:block;margin-top:4px"><i style="width:${v.d/v.n*100}%"></i></span></span><span class="num">${v.d}/${v.n}</span></button><button class="btn sm" data-bt="${k}" title="${esc(t('tickCol'))}" aria-label="${esc(t('tickCol'))}">✓</button></div>`:''}).join('');
  $('#bmTick').classList.toggle('on',bMode==='tick');$('#bmMove').classList.toggle('on',bMode==='move');$('#bstage').classList.toggle('pan',bMode==='move');$('#bUndo').disabled=!bUndo.length;
