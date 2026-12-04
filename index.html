@@ -478,15 +478,16 @@ function boxNo(k){const o=COL[k],a=o&&S.boxes&&S.boxes[o.brand];const i=a?a.inde
 /* boxes follow the code order of the Chinese box: A1, A2 … B1 … H23, M1 … ZG8 */
 const codeKey=o=>{const m=/^([A-Za-z]*)(\d*)/.exec(o.code.replace(/^P(?=\d)/,o.brand==='perler'?'':'P'))||[];return[m[1]||'',+m[2]||0]};
 const byCode=l=>l.slice().sort((a,b)=>{const x=codeKey(a),y=codeKey(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]});
-const boxBase=b=>{const own=BR[b].filter(o=>(S.inv[o.k]||0)>0);return byCode(own.length?own:BR[b])};
-function migrateBoxes(){if(S.boxSort!=='code'){S.boxes={};S.boxSort='code';touchSet()}}
+/* MARD: the 264 set ships as 11 trays of 24, in MARDKIT order, so box n = MARDKIT[24(n-1) … 24n-1]; other colours go after */
+const boxBase=b=>{if(b==='mard'){const kit=MARDKIT.map(c=>COL['M'+c]).filter(Boolean);return kit.concat(byCode(BR.mard.filter(o=>(S.inv[o.k]||0)>0&&!kit.includes(o)))) }const own=BR[b].filter(o=>(S.inv[o.k]||0)>0);return byCode(own.length?own:BR[b])};
+function migrateBoxes(){if(S.boxSort!=='kit'){S.boxes={};S.boxSort='kit';S.slots=24;touchSet()}}
 function ensureBoxes(p){const b=p.brand;let a=S.boxes[b]||[],ch=false;
  if(!a.length){a=boxBase(b).map(o=>o.k);ch=a.length>0}
  const miss=byCode([...new Set(p.cells)].map(k=>COL[k]).filter(o=>o&&o.brand===b&&!a.includes(o.k)));
  if(miss.length){a=a.concat(miss.map(o=>o.k));ch=true}if(ch){S.boxes[b]=a;touchSet()}}
 const boxPos=n=>{const sl=Math.max(1,S.slots|0||1);return sl===1?{b:n,c:0}:{b:Math.ceil(n/sl),c:(n-1)%sl+1}};
-const boxTxt=n=>{const q=boxPos(n);return q.c?t('boxSlot',{b:q.b,c:q.c}):t('boxN',{n})};
-const boxShort=n=>{const q=boxPos(n);return q.c?q.b+'-'+q.c:''+n};
+const boxTxt=n=>t('boxN',{n:boxPos(n).b});
+const boxShort=n=>''+boxPos(n).b;
 const boxTag=k=>{const n=boxNo(k);return n?`<span class="boxt">${esc(boxTxt(n))}</span>`:''};
 
 /* ---------- state ---------- */
