@@ -67,10 +67,6 @@ label.c{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
 .pal .bead.sel{outline:3px solid var(--ink);outline-offset:2px}
 .pal .pc{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.1;color:var(--mute)}
 .pal .pc.sel{color:var(--ink);font-weight:700}
-.pal .pc{position:relative}.pal .bn{position:absolute;left:-3px;top:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--teal);color:#fff;font:600 11px/18px Mitr,sans-serif;font-style:normal;z-index:1}
-.prog .boxt,.run .boxt{font-size:15px;padding:1px 8px;background:var(--teal);color:#fff}
-.boxt{display:inline-block;background:var(--teal2);color:var(--teal);border-radius:8px;padding:0 6px;font-weight:600;margin-right:4px;white-space:nowrap}
-.boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.boxes div{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:10px;padding:6px 10px;font-size:14px}.boxes .bh{grid-column:1/-1;margin:8px 0 0;font:500 16px Mitr,Sarabun,sans-serif}.boxes .first{outline:2px solid var(--teal)}.boxes b{font:600 22px Mitr,sans-serif;color:var(--teal);min-width:1.4em;text-align:right}.boxes .bead{width:28px;height:28px}
 .pal h4{grid-column:1/-1;margin:6px 0 0;font:500 13px Mitr,Sarabun,sans-serif;color:var(--mute);display:flex;gap:6px;align-items:center}.pal h4:first-child{margin-top:0}
 .pal h4 .num{font-weight:400}
 .pal .bead.out::after{content:"";position:absolute;right:-2px;top:-2px;width:10px;height:10px;border-radius:50%;background:var(--coral);border:2px solid var(--bg)}
@@ -277,12 +273,6 @@ pre,.scroll{overflow-x:auto}
   <button class="btn pri sm" id="kitGo" data-i="kitGo">Fill my stock</button>
   <span class="muted" data-i="kitHint" style="flex-basis:100%">Each MARD box holds a fixed set of codes. This sets those colours to the count above.</span>
  </div>
- <div class="card" id="boxCard" style="margin-bottom:12px">
-  <h3 data-i="boxT">My storage boxes</h3>
-  <p class="muted" data-i="boxHint" style="margin:0 0 8px">Number your bead boxes once, line them up in this order, and the app tells you which box to grab.</p>
-  <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:6px"><span data-i="slotsL">Compartments per box</span><input type="number" id="slots" min="1" style="width:80px"></label><button class="btn pri sm" id="boxGo" data-i="boxGo">Number my boxes by colour</button><button class="btn sm" id="boxAdd" hidden></button></div>
-  <div class="boxes" id="boxes"></div>
- </div>
  <div class="kpis" id="invK"></div>
  <div class="card scroll"><table class="stack"><thead><tr><th></th><th data-i="code">Code</th><th data-i="colour">Colour</th><th class="num" data-i="have">Have</th><th class="num" data-i="quick">Quick add</th><th class="num" data-i="inProj">This project</th></tr></thead><tbody id="itab"></tbody></table></div>
 </section>
@@ -412,7 +402,7 @@ saved:'บันทึกไฟล์แล้ว',copied:'คัดลอกแ
 convQ:'แปลงทุกเม็ดเป็นสีที่ใกล้ที่สุดของยี่ห้อ:',outlineQ:'ใส่ขอบรอบลายด้วยสีที่เลือกอยู่',exportT:'ส่งออกรูปแพทเทิร์น',whole:'ทั้งลาย',cellPx:'ขนาดช่อง (px)',legend:'มีตารางสีด้านล่าง',saveHint:'กดค้างหรือคลิกขวาที่รูปเพื่อบันทึก',
 deductQ:'หักเม็ดของโปรเจกต์นี้ออกจากสต็อกใช่ไหม?',deducted:'หักสต็อกแล้ว',importBad:'ไฟล์นี้ไม่ใช่ไฟล์โปรเจกต์',imported:'นำเข้าแล้ว',created:'สร้างโปรเจกต์แล้ว',noStock:'ยังไม่ได้ใส่สต็อก ใช้ทุกสีแทน',
 ownedK:'สีที่มี',beadsK:'เม็ดทั้งหมด',lowK:'ใกล้หมด',shopTitle:'รายการซื้อเม็ดบีท',sample:'ตัวอย่าง: หัวใจ',sampleNote:'โปรเจกต์ตัวอย่าง ลบได้ในแท็บโปรเจกต์',hama:'Hama Midi',perler:'Perler',customB:'สีของฉัน',updated:'แก้ไขล่าสุด',
-boxT:'กล่องเก็บเม็ดของฉัน',boxHint:'ใส่จำนวนช่องของกล่องจริง แล้วใส่สีลงช่องตามลำดับนี้ (กรอบเขียว = สีแรกของแต่ละกล่อง) เวลาทำลายแอปจะบอกว่าอยู่กล่องไหน ช่องไหน ใส่ 1 ถ้าแยกกล่องละสี',boxGo:'ตั้งเลขกล่องเรียงตามสี',boxRe:'เรียงเลขกล่องใหม่',boxAdd:'เพิ่มสีใหม่ {n} สีต่อท้าย',boxN:'กล่อง {n}',boxSlot:'กล่อง {b} ช่อง {c}',boxFirst:'สีแรก {c}',slotsL:'ช่องต่อกล่อง',boxNone:'ยังไม่ได้ตั้งเลขกล่อง กดปุ่มด้านบนเลย',boxNoStock:'ใส่สต็อกก่อน แล้วค่อยตั้งเลขกล่อง',boxQ:'เรียงเลขกล่องใหม่ทั้งหมดใช่ไหม? เลขกล่องเดิมจะเปลี่ยน ต้องย้ายกล่องจริงตามด้วย',boxDone:'ตั้งเลขกล่องให้ {n} สีแล้ว',palOwn:'แสดงเฉพาะสีที่ฉันมี ({n} สี)',fam_neutral:'ขาว · เทา · ดำ',fam_red:'แดง',fam_orange:'ส้ม',fam_yellow:'เหลือง',fam_green:'เขียว',fam_cyan:'ฟ้าอมเขียว',fam_blue:'ฟ้า · น้ำเงิน',fam_purple:'ม่วง',fam_pink:'ชมพู',fam_brown:'น้ำตาล',mard:'MARD',kitT:'ฉันมีกล่อง MARD',kitPer:'เม็ดต่อสี',kitGo:'ใส่สต็อกให้เลย',kitHint:'กล่อง MARD แต่ละขนาดมีรหัสสีที่ตายตัว ปุ่มนี้จะตั้งจำนวนเม็ดของสีเหล่านั้นตามตัวเลขด้านบน',kitQ:'ตั้งสต็อก {n} สีของกล่อง MARD เป็นสีละ {p} เม็ดใช่ไหม? (จำนวนเดิมของสีเหล่านี้จะถูกแทนที่)',kitDone:'ใส่สต็อก {n} สีแล้ว',credit:'ค่าสี MARD จาก',fuse1:'ละลายน้อย — รูยังกว้าง เม็ดกลม',fuse2:'ละลายกลาง — รูเล็กลง แข็งแรง (แนะนำ)',fuse3:'ละลายเต็ม — รูปิด เรียบเป็นแผ่น',cm:'ซม.',palEmpty:'ยังไม่มีสีของฉัน เพิ่มได้ด้านล่าง',usedEmpty:'ยังไม่มีเม็ด เลือกสีแล้ววาดบนแผ่นได้เลย'},
+palOwn:'แสดงเฉพาะสีที่ฉันมี ({n} สี)',fam_neutral:'ขาว · เทา · ดำ',fam_red:'แดง',fam_orange:'ส้ม',fam_yellow:'เหลือง',fam_green:'เขียว',fam_cyan:'ฟ้าอมเขียว',fam_blue:'ฟ้า · น้ำเงิน',fam_purple:'ม่วง',fam_pink:'ชมพู',fam_brown:'น้ำตาล',mard:'MARD',kitT:'ฉันมีกล่อง MARD',kitPer:'เม็ดต่อสี',kitGo:'ใส่สต็อกให้เลย',kitHint:'กล่อง MARD แต่ละขนาดมีรหัสสีที่ตายตัว ปุ่มนี้จะตั้งจำนวนเม็ดของสีเหล่านั้นตามตัวเลขด้านบน',kitQ:'ตั้งสต็อก {n} สีของกล่อง MARD เป็นสีละ {p} เม็ดใช่ไหม? (จำนวนเดิมของสีเหล่านี้จะถูกแทนที่)',kitDone:'ใส่สต็อก {n} สีแล้ว',credit:'ค่าสี MARD จาก',fuse1:'ละลายน้อย — รูยังกว้าง เม็ดกลม',fuse2:'ละลายกลาง — รูเล็กลง แข็งแรง (แนะนำ)',fuse3:'ละลายเต็ม — รูปิด เรียบเป็นแผ่น',cm:'ซม.',palEmpty:'ยังไม่มีสีของฉัน เพิ่มได้ด้านล่าง',usedEmpty:'ยังไม่มีเม็ด เลือกสีแล้ววาดบนแผ่นได้เลย'},
 en:{app:'Bead Studio',tDesign:'Design',tImage:'Photo → pattern',tBuild:'Build mode',tCount:'Count & shop',tInv:'My stock',tIron:'Ironing guide',tProj:'Projects',
 undo:'Undo',redo:'Redo',mirrorX:'Mirror ↔',mirrorY:'Mirror ↕',grid:'Grid',symbols:'Symbols',lookBead:'Beads (before ironing)',lookFused:'Ironed (medium)',lookFlat:'Ironed (full)',fit:'Fit',
 approx:'Colours on screen are close approximations of the real beads.',usedTitle:'Colours in this pattern',edit:'Edit pattern',flipH:'Flip ↔',flipV:'Flip ↕',rot:'Rotate 90°',resize:'Resize',trim:'Trim empty',outline:'Outline',convertBrand:'Convert brand',clear:'Clear',exportPng:'Export image',
@@ -431,7 +421,7 @@ saved:'File saved',copied:'Copied',syncOn:'Synced to your account',syncLocal:'Sa
 convQ:'Change every bead to the closest colour in:',outlineQ:'Add an outline around the design in the selected colour',exportT:'Export pattern image',whole:'Whole pattern',cellPx:'Cell size (px)',legend:'Include colour legend',saveHint:'Long-press or right-click the image to save it.',
 deductQ:'Take this project’s beads out of your stock?',deducted:'Stock updated',importBad:'That file is not a project file',imported:'Imported',created:'Project created',noStock:'No stock entered yet, using all colours',
 ownedK:'Colours owned',beadsK:'Beads in stock',lowK:'Running low',shopTitle:'Bead shopping list',sample:'Sample: heart',sampleNote:'Sample project, delete it in Projects',hama:'Hama Midi',perler:'Perler',customB:'My colours',updated:'Last edited',
-boxT:'My storage boxes',boxHint:'Enter how many compartments your real boxes have, then fill the compartments in this order (green frame = first colour of each box). The app tells you the box and slot for every colour. Use 1 for one colour per box.',boxGo:'Number my boxes by colour',boxRe:'Renumber all boxes',boxAdd:'Add {n} new colours at the end',boxN:'Box {n}',boxSlot:'Box {b} · slot {c}',boxFirst:'starts with {c}',slotsL:'Compartments per box',boxNone:'No box numbers yet. Press the button above.',boxNoStock:'Add your stock first, then number the boxes.',boxQ:'Renumber every box? Your current numbers will change, so you will need to move the real boxes too.',boxDone:'{n} boxes numbered',palOwn:'Show only colours I own ({n})',fam_neutral:'White · grey · black',fam_red:'Red',fam_orange:'Orange',fam_yellow:'Yellow',fam_green:'Green',fam_cyan:'Teal',fam_blue:'Blue',fam_purple:'Purple',fam_pink:'Pink',fam_brown:'Brown',mard:'MARD',kitT:'I own a MARD box',kitPer:'beads per colour',kitGo:'Fill my stock',kitHint:'Each MARD box holds a fixed set of codes. This sets those colours to the count above.',kitQ:'Set the {n} colours of the MARD box to {p} beads each? (Their current counts will be replaced.)',kitDone:'{n} colours added to stock',credit:'MARD colour values from',fuse1:'Light fuse — holes wide open, beads round',fuse2:'Medium fuse — holes smaller, strong (recommended)',fuse3:'Full fuse — holes closed, flat sheet',cm:'cm',palEmpty:'No custom colours yet, add some below',usedEmpty:'No beads yet. Pick a colour and draw on the board.'}};
+palOwn:'Show only colours I own ({n})',fam_neutral:'White · grey · black',fam_red:'Red',fam_orange:'Orange',fam_yellow:'Yellow',fam_green:'Green',fam_cyan:'Teal',fam_blue:'Blue',fam_purple:'Purple',fam_pink:'Pink',fam_brown:'Brown',mard:'MARD',kitT:'I own a MARD box',kitPer:'beads per colour',kitGo:'Fill my stock',kitHint:'Each MARD box holds a fixed set of codes. This sets those colours to the count above.',kitQ:'Set the {n} colours of the MARD box to {p} beads each? (Their current counts will be replaced.)',kitDone:'{n} colours added to stock',credit:'MARD colour values from',fuse1:'Light fuse — holes wide open, beads round',fuse2:'Medium fuse — holes smaller, strong (recommended)',fuse3:'Full fuse — holes closed, flat sheet',cm:'cm',palEmpty:'No custom colours yet, add some below',usedEmpty:'No beads yet. Pick a colour and draw on the board.'}};
 const t=(k,v)=>{let s=(TX[S.lang]||TX.en)[k]??TX.en[k]??k;if(v)for(const a in v)s=s.replace('{'+a+'}',v[a]);return s};
 
 /* ---------- colour science ---------- */
@@ -471,27 +461,9 @@ const FAM=['neutral','red','orange','yellow','green','cyan','blue','purple','pin
 function hsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return[0,0,l];const s_=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return[h,s_,l]}
 function fam(o){const [h,s_,l]=o.hsl||(o.hsl=hsl(o.rgb));if(s_<0.14||l>0.94||l<0.1)return 'neutral';
  if(h>=12&&h<50&&l<0.5)return 'brown';if(h<12||h>=345)return l>0.72?'pink':'red';if(h<40)return 'orange';if(h<70)return 'yellow';if(h<160)return 'green';if(h<200)return 'cyan';if(h<255)return 'blue';if(h<290)return 'purple';return 'pink'}
-const byColour=l=>l.slice().sort((a,b)=>FAM.indexOf(fam(a))-FAM.indexOf(fam(b))||b.hsl[2]-a.hsl[2]);
-/* storage boxes: S.boxes[brand] = colour keys in the order the boxes stand on the shelf */
-function boxNo(k){const o=COL[k],a=o&&S.boxes&&S.boxes[o.brand];const i=a?a.indexOf(k):-1;return i+1}
-/* every colour in a pattern always gets a box: first time from stock (sorted by colour), then new colours go at the end */
-/* boxes follow the code order of the Chinese box: A1, A2 … B1 … H23, M1 … ZG8 */
-const codeKey=o=>{const m=/^([A-Za-z]*)(\d*)/.exec(o.code.replace(/^P(?=\d)/,o.brand==='perler'?'':'P'))||[];return[m[1]||'',+m[2]||0]};
-const byCode=l=>l.slice().sort((a,b)=>{const x=codeKey(a),y=codeKey(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]});
-/* MARD: the 264 set ships as 11 trays of 24, in MARDKIT order, so box n = MARDKIT[24(n-1) … 24n-1]; other colours go after */
-const boxBase=b=>{if(b==='mard'){const kit=MARDKIT.map(c=>COL['M'+c]).filter(Boolean);return kit.concat(byCode(BR.mard.filter(o=>(S.inv[o.k]||0)>0&&!kit.includes(o)))) }const own=BR[b].filter(o=>(S.inv[o.k]||0)>0);return byCode(own.length?own:BR[b])};
-function migrateBoxes(){if(S.boxSort!=='kit'){S.boxes={};S.boxSort='kit';S.slots=24;touchSet()}}
-function ensureBoxes(p){const b=p.brand;let a=S.boxes[b]||[],ch=false;
- if(!a.length){a=boxBase(b).map(o=>o.k);ch=a.length>0}
- const miss=byCode([...new Set(p.cells)].map(k=>COL[k]).filter(o=>o&&o.brand===b&&!a.includes(o.k)));
- if(miss.length){a=a.concat(miss.map(o=>o.k));ch=true}if(ch){S.boxes[b]=a;touchSet()}}
-const boxPos=n=>{const sl=Math.max(1,S.slots|0||1);return sl===1?{b:n,c:0}:{b:Math.ceil(n/sl),c:(n-1)%sl+1}};
-const boxTxt=n=>t('boxN',{n:boxPos(n).b});
-const boxShort=n=>''+boxPos(n).b;
-const boxTag=k=>{const n=boxNo(k);return n?`<span class="boxt">${esc(boxTxt(n))}</span>`:''};
 
 /* ---------- state ---------- */
-const S=Object.assign({lang:'en',tab:'design',tool:'pen',color:'H05',zoom:18,grid:true,sym:false,look:'bead',palOwn:true,boxes:{},slots:24,mx:false,my:false,cur:null,inv:{},custom:[],shop:{spare:10,pack:1000,price:59,speed:8},lowAt:100,setUpd:0},LS.get('prefs',{}));
+const S=Object.assign({lang:'en',tab:'design',tool:'pen',color:'H05',zoom:18,grid:true,sym:false,look:'bead',palOwn:true,mx:false,my:false,cur:null,inv:{},custom:[],shop:{spare:10,pack:1000,price:59,speed:8},lowAt:100,setUpd:0},LS.get('prefs',{}));
 S.projects=LS.get('projects',{});
 rebuildCustom();
 let P=null,undoS=[],redoS=[];
@@ -515,7 +487,7 @@ function touch(){P.updated=Date.now();dirty.add(P.id);queueSave()}
 function queueSave(){clearTimeout(saveT);saveT=setTimeout(flush,700)}
 function flush(){LS.set('projects',S.projects);savePrefs();if(!DB)return;
  for(const id of dirty){const p=S.projects[id];if(p)chainWrite(id,()=>DB.collection('data/users/'+UIDv).doc('proj_'+id).set({j:JSON.stringify(p),u:p.updated}))}
- dirty.clear();if(setDirty){setDirty=false;const v={inv:S.inv,custom:S.custom,shop:S.shop,lowAt:S.lowAt,boxes:S.boxes,slots:S.slots,boxSort:S.boxSort,u:S.setUpd};chainWrite('settings',()=>DB.collection('data/users/'+UIDv).doc('settings').set({j:JSON.stringify(v)}))}}
+ dirty.clear();if(setDirty){setDirty=false;const v={inv:S.inv,custom:S.custom,shop:S.shop,lowAt:S.lowAt,u:S.setUpd};chainWrite('settings',()=>DB.collection('data/users/'+UIDv).doc('settings').set({j:JSON.stringify(v)}))}}
 function touchSet(){S.setUpd=Date.now();setDirty=true;queueSave()}
 function remoteDel(id){if(DB)chainWrite(id,()=>DB.collection('data/users/'+UIDv).doc('proj_'+id).delete())}
 function setSync(on){$('#sync').textContent=on?'● '+t('syncOn'):t('syncLocal')}
@@ -523,7 +495,7 @@ async function connect(){try{const c=window.claude;if(!c||!c.use)return;const [d
  const snap=await Promise.race([db.collection('data/users/'+id).get(),new Promise((_,r)=>setTimeout(()=>r('t'),10000))]);DB=db;UIDv=id;
  let changed=false;const seen=new Set();
  for(const d of snap.docs){const v=d.data();if(!v||typeof v.j!=='string')continue;let o;try{o=JSON.parse(v.j)}catch(e){continue}
-  if(d.id==='settings'){if((o.u||0)>(S.setUpd||0)){Object.assign(S,{inv:o.inv||{},custom:o.custom||[],shop:o.shop||S.shop,lowAt:o.lowAt??S.lowAt,boxes:o.boxes||S.boxes||{},slots:o.slots||S.slots||24,boxSort:o.boxSort,setUpd:o.u});rebuildCustom();migrateBoxes();changed=true}else setDirty=true;continue}
+  if(d.id==='settings'){if((o.u||0)>(S.setUpd||0)){Object.assign(S,{inv:o.inv||{},custom:o.custom||[],shop:o.shop||S.shop,lowAt:o.lowAt??S.lowAt,setUpd:o.u});rebuildCustom();changed=true}else setDirty=true;continue}
   if(!o.id||!Array.isArray(o.cells))continue;seen.add(o.id);const l=S.projects[o.id];
   if(!l||(o.updated||0)>(l.updated||0)){S.projects[o.id]=o;changed=true}else if((l.updated||0)>(o.updated||0))dirty.add(o.id)}
  for(const id in S.projects)if(!seen.has(id)&&!S.projects[id].sample)dirty.add(id);
@@ -566,19 +538,19 @@ const TOOLS=['pen','eraser','fill','pick','line','rect','rectF','ellipse','pan']
 function renderTools(){$('#tools').innerHTML=TOOLS.map((k,i)=>(i===4||i===8?'<div class="sep"></div>':'')+`<button class="tool${S.tool===k?' on':''}" data-tool="${k}" title="${esc(t(k))}" aria-label="${esc(t(k))}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></button>`).join('');$('#stage').classList.toggle('pan',S.tool==='pan')}
 function draw(prev){if(!P)return;const z=S.zoom;g=sizeCv(cv,P.w*z,P.h*z);drawPat(g,P,z,{prev,sym:S.sym})}
 function counts(p){const m={};for(const k of p.cells)if(k)m[k]=(m[k]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1])}
-function renderSide(){ensureBoxes(P);const c=COL[S.color];$('#curB').style.setProperty('--c',c?c.hex:'#ccc');$('#curN').textContent=c?nm(c):'';$('#curC').innerHTML=c?boxTag(c.k)+esc(`${c.code} · ${brandName(c.brand)} · ${c.hex}`):'';
+function renderSide(){const c=COL[S.color];$('#curB').style.setProperty('--c',c?c.hex:'#ccc');$('#curN').textContent=c?nm(c):'';$('#curC').textContent=c?`${c.code} · ${brandName(c.brand)} · ${c.hex}`:'';
  const bs=$('#brand');bs.innerHTML=BRANDS.map(b=>`<option value="${b}"${b===P.brand?' selected':''}>${esc(brandName(b))}</option>`).join('');
  const q=$('#palQ').value.trim().toLowerCase(),list=BR[P.brand].filter(o=>!q||o.code.toLowerCase().includes(q)||o.en.toLowerCase().includes(q)||o.th.includes(q));
  const own=BR[P.brand].filter(o=>S.inv[o.k]>0),useSet=new Set(P.cells),onlyOwn=S.palOwn&&own.length>0;
  $('#palOwnL').hidden=!own.length;$('#palOwn').checked=S.palOwn;$('#palOwnT').textContent=t('palOwn',{n:own.length});
  const shown=onlyOwn?list.filter(o=>S.inv[o.k]>0||o.k===S.color||useSet.has(o.k)):list,grp={};for(const o of shown)(grp[fam(o)]||(grp[fam(o)]=[])).push(o);
- const bead=o=>`<button class="pc${o.k===S.color?' sel':''}" data-col="${o.k}" title="${esc(o.code+' '+nm(o))}" aria-label="${esc(o.code+' '+nm(o))}">${boxNo(o.k)?`<i class="bn">${boxShort(boxNo(o.k))}</i>`:''}<span class="bead${o.k===S.color?' sel':''}${!own.length||S.inv[o.k]>0?'':' out'}" style="--c:${o.hex}"></span>${esc(o.code)}</button>`;
+ const bead=o=>`<button class="pc${o.k===S.color?' sel':''}" data-col="${o.k}" title="${esc(o.code+' '+nm(o))}" aria-label="${esc(o.code+' '+nm(o))}"><span class="bead${o.k===S.color?' sel':''}${!own.length||S.inv[o.k]>0?'':' out'}" style="--c:${o.hex}"></span>${esc(o.code)}</button>`;
  $('#pal').innerHTML=shown.length?FAM.filter(f=>grp[f]).map(f=>`<h4>${esc(t('fam_'+f))} <span class="num">${grp[f].length}</span></h4>`+grp[f].sort((a,b)=>b.hsl[2]-a.hsl[2]).map(bead).join('')).join(''):`<p class="muted">${esc(P.brand==='custom'?t('palEmpty'):'—')}</p>`;
  const cn=counts(P),tot=cn.reduce((s,a)=>s+a[1],0),sm=symMap(P);
- $('#used').innerHTML=cn.length?cn.map(([k,n])=>{const o=COL[k];return o?`<div><button class="bead" style="--c:${o.hex}" data-col="${k}" aria-label="${esc(nm(o))}"></button><span>${boxTag(k)}${esc(o.code)} ${esc(nm(o))} <span class="muted">[${esc(sm[k])}]</span></span><span class="num">${fmt(n)}</span><button class="btn sm" data-rep="${k}" title="${esc(t('replace'))}" aria-label="${esc(t('replace'))}">⇄</button></div>`:''}).join('')+`<div><span></span><b>${esc(t('total'))}</b><b class="num">${fmt(tot)}</b><span></span></div>`:`<p class="muted">${esc(t('usedEmpty'))}</p>`;
+ $('#used').innerHTML=cn.length?cn.map(([k,n])=>{const o=COL[k];return o?`<div><button class="bead" style="--c:${o.hex}" data-col="${k}" aria-label="${esc(nm(o))}"></button><span>${esc(o.code)} ${esc(nm(o))} <span class="muted">[${esc(sm[k])}]</span></span><span class="num">${fmt(n)}</span><button class="btn sm" data-rep="${k}" title="${esc(t('replace'))}" aria-label="${esc(t('replace'))}">⇄</button></div>`:''}).join('')+`<div><span></span><b>${esc(t('total'))}</b><b class="num">${fmt(tot)}</b><span></span></div>`:`<p class="muted">${esc(t('usedEmpty'))}</p>`;
  $('#undo').disabled=!undoS.length;$('#redo').disabled=!redoS.length}
 function status(cell){const B=P.board,bx=Math.ceil(P.w/B);let s=`<span><b>${esc(P.name)}</b></span><span>${P.w}×${P.h} ${esc(t('beads'))}</span>`;
- if(cell){const k=P.cells[cell.y*P.w+cell.x],o=COL[k];s+=`<span>${esc(t('pos'))} <b>${cell.x+1}, ${cell.y+1}</b></span><span>${esc(t('boardN'))} <b>${Math.floor(cell.y/B)*bx+Math.floor(cell.x/B)+1}</b> (${cell.x%B+1}, ${cell.y%B+1})</span><span>${o?boxTag(k)+esc(o.code+' '+nm(o)):esc(t('empty'))}</span>`}
+ if(cell){const k=P.cells[cell.y*P.w+cell.x],o=COL[k];s+=`<span>${esc(t('pos'))} <b>${cell.x+1}, ${cell.y+1}</b></span><span>${esc(t('boardN'))} <b>${Math.floor(cell.y/B)*bx+Math.floor(cell.x/B)+1}</b> (${cell.x%B+1}, ${cell.y%B+1})</span><span>${o?esc(o.code+' '+nm(o)):esc(t('empty'))}</span>`}
  $('#status').innerHTML=s}
 function cellAt(e,c=cv,z=S.zoom,p=P){const r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/z),y=Math.floor((e.clientY-r.top)/z);return x>=0&&y>=0&&x<p.w&&y<p.h?{x,y}:null}
 function pushUndo(){undoS.push({c:P.cells.slice(),w:P.w,h:P.h,d:P.done.slice()});if(undoS.length>100)undoS.shift();redoS=[]}
@@ -726,15 +698,15 @@ $('#imake').onclick=()=>{if(!IRES)return;const p=newProj($('#iname').value.trim(
 const bcv=$('#bcv');let bz=LS.get('bz',16),bFocus=null,bDrag=null,bMode=LS.get('bmode','tick'),bUndo=[];
 function pushB(){bUndo.push({d:P.done.slice(),r:P.row});if(bUndo.length>60)bUndo.shift()}
 function boardInfo(){const B=P.board,bx=Math.ceil(P.w/B),by=Math.ceil(P.h/B),i=clamp(P.bsel,0,bx*by-1),x0=(i%bx)*B,y0=Math.floor(i/bx)*B;return{B,bx,by,i,x0,y0,x1:Math.min(P.w,x0+B),y1:Math.min(P.h,y0+B)}}
-function renderBuild(){ensureBoxes(P);const b=boardInfo();$('#bBoard').innerHTML=Array.from({length:b.bx*b.by},(_,i)=>`<option value="${i}"${i===b.i?' selected':''}>${esc(t('boardN'))} ${i+1} / ${b.bx*b.by}</option>`).join('');
+function renderBuild(){const b=boardInfo();$('#bBoard').innerHTML=Array.from({length:b.bx*b.by},(_,i)=>`<option value="${i}"${i===b.i?' selected':''}>${esc(t('boardN'))} ${i+1} / ${b.bx*b.by}</option>`).join('');
  P.row=clamp(P.row,0,b.y1-b.y0-1);const ry=b.y0+P.row;
  const z=bz,gb=sizeCv(bcv,P.w*z,P.h*z);drawPat(gb,P,z,{sym:$('#bSym').checked,done:true,focus:bFocus,region:b.bx*b.by>1?(x,y)=>x>=b.x0&&x<b.x1&&y>=b.y0&&y<b.y1:null,rowBox:[b.x0,ry,b.x1]});
  const tot=P.cells.filter(Boolean).length,dn=P.cells.reduce((s,k,i)=>s+(k&&P.done[i]?1:0),0);$('#bBar').style.width=(tot?dn/tot*100:0)+'%';$('#bProg').textContent=`${fmt(dn)} / ${fmt(tot)} ${t('done')} · ${tot?Math.round(dn/tot*100):0}%`;
  $('#rowT').textContent=`${t('row')} ${P.row+1} ${t('of')} ${b.y1-b.y0}${b.bx*b.by>1?` · ${t('boardN')} ${b.i+1}`:''}`;
  const runs=[];let last=null;for(let x=b.x0;x<b.x1;x++){const k=P.cells[ry*P.w+x]||'',d=P.done[ry*P.w+x]?1:0;if(last&&last.k===k){last.n++;last.d+=d}else{last={k,n:1,d,x};runs.push(last)}}
- const sm=symMap(P);$('#rowG').innerHTML=runs.some(r=>r.k)?runs.map(r=>r.k&&COL[r.k]?`<button class="run${r.d===r.n?' ok':''}" data-rx="${r.x}" data-rn="${r.n}"><span class="bead" style="--c:${COL[r.k].hex}"></span>${boxTag(r.k)}<b>${r.n}×</b> ${esc(COL[r.k].code)} <span class="muted">${esc(nm(COL[r.k]))} [${esc(sm[r.k])}]</span></button>`:`<span class="run" style="padding-left:12px"><b>${r.n}×</b> <span class="muted">${esc(t('empty'))}</span></span>`).join(''):`<span class="muted">${esc(t('rowEmpty'))}</span>`;
+ const sm=symMap(P);$('#rowG').innerHTML=runs.some(r=>r.k)?runs.map(r=>r.k&&COL[r.k]?`<button class="run${r.d===r.n?' ok':''}" data-rx="${r.x}" data-rn="${r.n}"><span class="bead" style="--c:${COL[r.k].hex}"></span><b>${r.n}×</b> ${esc(COL[r.k].code)} <span class="muted">${esc(nm(COL[r.k]))} [${esc(sm[r.k])}]</span></button>`:`<span class="run" style="padding-left:12px"><b>${r.n}×</b> <span class="muted">${esc(t('empty'))}</span></span>`).join(''):`<span class="muted">${esc(t('rowEmpty'))}</span>`;
  const per={};P.cells.forEach((k,i)=>{if(!k)return;const o=per[k]||(per[k]={n:0,d:0});o.n++;if(P.done[i])o.d++});
- $('#bCols').innerHTML=Object.entries(per).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>{const o=COL[k];return o?`<div class="pr"><button class="prog${bFocus===k?' on':''}" data-bf="${k}"><span class="bead" style="--c:${o.hex}"></span><span>${boxTag(k)}${esc(o.code)} ${esc(nm(o))} [${esc(sm[k])}]<span class="bar" style="display:block;margin-top:4px"><i style="width:${v.d/v.n*100}%"></i></span></span><span class="num">${v.d}/${v.n}</span></button><button class="btn sm" data-bt="${k}" title="${esc(t('tickCol'))}" aria-label="${esc(t('tickCol'))}">✓</button></div>`:''}).join('');
+ $('#bCols').innerHTML=Object.entries(per).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>{const o=COL[k];return o?`<div class="pr"><button class="prog${bFocus===k?' on':''}" data-bf="${k}"><span class="bead" style="--c:${o.hex}"></span><span>${esc(o.code)} ${esc(nm(o))} [${esc(sm[k])}]<span class="bar" style="display:block;margin-top:4px"><i style="width:${v.d/v.n*100}%"></i></span></span><span class="num">${v.d}/${v.n}</span></button><button class="btn sm" data-bt="${k}" title="${esc(t('tickCol'))}" aria-label="${esc(t('tickCol'))}">✓</button></div>`:''}).join('');
  $('#bmTick').classList.toggle('on',bMode==='tick');$('#bmMove').classList.toggle('on',bMode==='move');$('#bstage').classList.toggle('pan',bMode==='move');$('#bUndo').disabled=!bUndo.length;
  if(tot&&dn===tot&&!P.fin){P.fin=1;toast('🎉 100%')}else if(dn<tot)P.fin=0}
 $('#bBoard').onchange=e=>{P.bsel=+e.target.value;P.row=0;touch();renderBuild()};
@@ -769,18 +741,10 @@ $('#deduct').onclick=async()=>{if(!await modal(`<p>${esc(t('deductQ'))}</p>`))re
 /* ---------- inventory ---------- */
 function renderInv(){const b=$('#invBrand').value||P.brand;$('#kitBox').hidden=b!=='mard';const q=$('#invQ').value.trim().toLowerCase(),own=$('#invOwned').checked,use={};P.cells.forEach(k=>{if(k)use[k]=(use[k]||0)+1});
  const list=BR[b].filter(o=>(!q||o.code.toLowerCase().includes(q)||o.en.toLowerCase().includes(q)||o.th.includes(q))&&(!own||(S.inv[o.k]||0)>0));
- $('#itab').innerHTML=list.map(o=>{const h=S.inv[o.k]||0,low=h>0&&h<S.lowAt;return`<tr class="${low?'short':''}"><td><span class="bead" style="--c:${o.hex}"></span></td><td>${boxTag(o.k)}${esc(o.code)}</td><td>${esc(nm(o))}</td><td class="num"><input type="number" min="0" value="${h}" data-inv="${o.k}" aria-label="${esc(o.code)}"></td><td class="num"><button class="btn sm" data-q="${o.k}" data-n="500">+500</button> <button class="btn sm" data-q="${o.k}" data-n="1000">+1000</button></td><td class="num">${use[o.k]?fmt(use[o.k]):''}</td></tr>`}).join('')||`<tr><td colspan="6" class="muted">—</td></tr>`;
- const all=BR[b],owned=all.filter(o=>(S.inv[o.k]||0)>0);$('#invK').innerHTML=[[`${owned.length} / ${all.length}`,t('ownedK')],[fmt(owned.reduce((s,o)=>s+S.inv[o.k],0)),t('beadsK')],[owned.filter(o=>S.inv[o.k]<S.lowAt).length,t('lowK')]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');$('#lowAt').value=S.lowAt;renderBoxes(b,owned)}
+ $('#itab').innerHTML=list.map(o=>{const h=S.inv[o.k]||0,low=h>0&&h<S.lowAt;return`<tr class="${low?'short':''}"><td><span class="bead" style="--c:${o.hex}"></span></td><td>${esc(o.code)}</td><td>${esc(nm(o))}</td><td class="num"><input type="number" min="0" value="${h}" data-inv="${o.k}" aria-label="${esc(o.code)}"></td><td class="num"><button class="btn sm" data-q="${o.k}" data-n="500">+500</button> <button class="btn sm" data-q="${o.k}" data-n="1000">+1000</button></td><td class="num">${use[o.k]?fmt(use[o.k]):''}</td></tr>`}).join('')||`<tr><td colspan="6" class="muted">—</td></tr>`;
+ const all=BR[b],owned=all.filter(o=>(S.inv[o.k]||0)>0);$('#invK').innerHTML=[[`${owned.length} / ${all.length}`,t('ownedK')],[fmt(owned.reduce((s,o)=>s+S.inv[o.k],0)),t('beadsK')],[owned.filter(o=>S.inv[o.k]<S.lowAt).length,t('lowK')]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');$('#lowAt').value=S.lowAt}
 $('#kitN').innerHTML=[24,48,72,96,120,144,168,192,216,240,264].map(n=>`<option value="${n}"${n===264?' selected':''}>MARD ${n}</option>`).join('');
 $('#kitGo').onclick=async()=>{const n=+$('#kitN').value,per=Math.max(0,Math.round(+$('#kitPer').value||0));if(!await modal(`<p>${esc(t('kitQ',{n,p:per}))}</p>`))return;for(const c of MARDKIT.slice(0,n))S.inv['M'+c]=per;touchSet();$('#invBrand').value='mard';renderInv();toast(t('kitDone',{n}))};
-function renderBoxes(b,owned){const a=(S.boxes[b]||[]).filter(k=>COL[k]),miss=owned.filter(o=>!a.includes(o.k));
- $('#boxGo').textContent=t(a.length?'boxRe':'boxGo');$('#boxAdd').hidden=!a.length||!miss.length;$('#boxAdd').textContent=t('boxAdd',{n:miss.length});
- $('#slots').value=S.slots;
- $('#boxes').innerHTML=a.length?a.map((k,i)=>{const o=COL[k],q=boxPos(i+1),head=q.c===1?`<h4 class="bh">${esc(t('boxN',{n:q.b}))} · ${esc(t('boxFirst',{c:o.code+' '+nm(o)}))}</h4>`:'';return`${head}<div${q.c===1?' class="first"':''}><b>${q.c||i+1}</b><span class="bead" style="--c:${o.hex}"></span><span>${esc(o.code)}<br><span class="muted">${esc(nm(o))}</span></span></div>`}).join(''):`<p class="muted" style="grid-column:1/-1">${esc(t(owned.length?'boxNone':'boxNoStock'))}</p>`}
-$('#boxGo').onclick=async()=>{const b=$('#invBrand').value||P.brand,base=boxBase(b);
- if((S.boxes[b]||[]).length&&!await modal(`<p>${esc(t('boxQ'))}</p>`))return;S.boxes[b]=base.map(o=>o.k);touchSet();renderInv();toast(t('boxDone',{n:base.length}))};
-$('#slots').onchange=e=>{S.slots=Math.max(1,Math.round(+e.target.value||1));touchSet();renderInv()};
-$('#boxAdd').onclick=()=>{const b=$('#invBrand').value||P.brand,a=S.boxes[b]||[];S.boxes[b]=a.concat(byCode(BR[b].filter(o=>(S.inv[o.k]||0)>0&&!a.includes(o.k))).map(o=>o.k));touchSet();renderInv()};
 $('#invBrand').onchange=renderInv;$('#invQ').oninput=renderInv;$('#invOwned').onchange=renderInv;$('#lowAt').onchange=e=>{S.lowAt=Math.max(0,+e.target.value||0);touchSet();renderInv()};
 $('#itab').addEventListener('change',e=>{const k=e.target.dataset.inv;if(!k)return;S.inv[k]=Math.max(0,Math.round(+e.target.value||0));touchSet();renderInv()});
 $('#itab').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;S.inv[b.dataset.q]=(S.inv[b.dataset.q]||0)+ +b.dataset.n;touchSet();renderInv()});
@@ -833,7 +797,7 @@ window.addEventListener('beforeunload',flush);document.addEventListener('visibil
 const themeMo=new MutationObserver(()=>renderTab());themeMo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>renderTab());
 window.addEventListener('load',()=>renderTab());if(document.fonts)document.fonts.ready.then(()=>renderTab());
-migrateBoxes();openProj(S.cur);
+openProj(S.cur);
 if(S.zoom===18&&P.sample)setZoom(fitZoom($('#stage'),P));
 setSync(false);connect();
 }
