@@ -149,7 +149,7 @@ pre,.scroll{overflow-x:auto}
     <label class="c"><input type="checkbox" id="my"><span data-i="mirrorY">Mirror ↕</span></label>
     <label class="c"><input type="checkbox" id="gridT" checked><span data-i="grid">Grid</span></label>
     <label class="c"><input type="checkbox" id="symT"><span data-i="symbols">Symbols</span></label>
-    <select id="look" aria-label="Look"><option value="bead" data-i="lookBead">Beads</option><option value="flat" data-i="lookFlat">Ironed</option></select>
+    <select id="look" aria-label="Look"><option value="bead" data-i="lookBead">Beads</option><option value="fused" data-i="lookFused">Ironed (medium)</option><option value="flat" data-i="lookFlat">Ironed (full)</option></select>
     <span class="row" style="gap:4px"><button class="btn sm" id="zo" aria-label="Zoom out">−</button><input type="range" id="zoom" min="4" max="48" style="width:110px" aria-label="Zoom"><button class="btn sm" id="zi" aria-label="Zoom in">+</button><button class="btn sm" id="fit" data-i="fit">Fit</button></span>
    </div>
    <div class="stage" id="stage"><canvas id="cv"></canvas></div>
@@ -191,7 +191,7 @@ pre,.scroll{overflow-x:auto}
    <label class="drop" id="drop"><input type="file" id="imgIn" accept="image/*" hidden><b data-i="dropT">Drop a picture here or tap to choose one</b><div class="muted" data-i="dropS">PNG with a transparent background works best for characters and logos.</div></label>
    <div class="prev" style="margin-top:12px">
     <div class="card"><h3 data-i="original">Original</h3><div id="origBox" class="muted" data-i="noImg">No picture yet.</div></div>
-    <div class="card"><h3 data-i="result">Bead result</h3><div class="stage" style="height:auto"><canvas id="icv"></canvas></div><div class="muted" id="istat"></div></div>
+    <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 data-i="result" style="margin:0">Bead result</h3><select id="ilook" aria-label="Look"><option value="bead" data-i="lookBead">Beads</option><option value="fused" data-i="lookFused">Ironed (medium)</option><option value="flat" data-i="lookFlat">Ironed (full)</option></select></div><div class="stage" style="height:auto"><canvas id="icv"></canvas></div><div class="muted" id="istat"></div></div>
    </div>
   </div>
   <div class="card" style="display:grid;gap:12px">
@@ -379,7 +379,7 @@ const fmt=n=>Math.round(n).toLocaleString();
 /* ---------- text (Thai + English) ---------- */
 const TX={
 th:{app:'สตูดิโอเม็ดบีท',tDesign:'ออกแบบ',tImage:'รูป → แพทเทิร์น',tBuild:'โหมดเรียงเม็ด',tCount:'นับเม็ด & ซื้อ',tInv:'สต็อกของฉัน',tIron:'คู่มือรีด',tProj:'โปรเจกต์',
-undo:'ย้อนกลับ',redo:'ทำซ้ำ',mirrorX:'สมมาตร ↔',mirrorY:'สมมาตร ↕',grid:'เส้นตาราง',symbols:'สัญลักษณ์',lookBead:'แบบเม็ด',lookFlat:'แบบรีดแล้ว',fit:'พอดีจอ',
+undo:'ย้อนกลับ',redo:'ทำซ้ำ',mirrorX:'สมมาตร ↔',mirrorY:'สมมาตร ↕',grid:'เส้นตาราง',symbols:'สัญลักษณ์',lookBead:'แบบเม็ด (ก่อนรีด)',lookFused:'หลังรีด (ละลายกลาง)',lookFlat:'หลังรีด (ละลายเต็ม)',fit:'พอดีจอ',
 approx:'สีบนจอเป็นค่าใกล้เคียงของเม็ดจริง',usedTitle:'สีในลายนี้',edit:'แก้ไขลาย',flipH:'กลับซ้าย-ขวา',flipV:'กลับบน-ล่าง',rot:'หมุน 90°',resize:'เปลี่ยนขนาด',trim:'ตัดขอบว่าง',outline:'ใส่ขอบ',convertBrand:'แปลงยี่ห้อ',clear:'ล้างทั้งหมด',exportPng:'ส่งออกรูป',
 customT:'สีของฉันเอง',add:'เพิ่ม',customHint:'สำหรับยี่ห้ออื่น (Artkal, Ikea, ไม่มียี่ห้อ) เลือก “สีของฉัน” ในรายการยี่ห้อเพื่อใช้ระบาย',
 search:'ค้นหาสี / รหัส',code:'รหัส',name:'ชื่อสี',dropT:'ลากรูปมาวางตรงนี้ หรือแตะเพื่อเลือกรูป',dropS:'รูป PNG พื้นหลังใส เหมาะกับตัวการ์ตูนและโลโก้ที่สุด',original:'รูปต้นฉบับ',result:'ผลลัพธ์แบบเม็ด',noImg:'ยังไม่มีรูป',
@@ -398,7 +398,7 @@ deductQ:'หักเม็ดของโปรเจกต์นี้ออ�
 ownedK:'สีที่มี',beadsK:'เม็ดทั้งหมด',lowK:'ใกล้หมด',shopTitle:'รายการซื้อเม็ดบีท',sample:'ตัวอย่าง: หัวใจ',sampleNote:'โปรเจกต์ตัวอย่าง ลบได้ในแท็บโปรเจกต์',hama:'Hama Midi',perler:'Perler',customB:'สีของฉัน',updated:'แก้ไขล่าสุด',
 mard:'MARD',kitT:'ฉันมีกล่อง MARD',kitPer:'เม็ดต่อสี',kitGo:'ใส่สต็อกให้เลย',kitHint:'กล่อง MARD แต่ละขนาดมีรหัสสีที่ตายตัว ปุ่มนี้จะตั้งจำนวนเม็ดของสีเหล่านั้นตามตัวเลขด้านบน',kitQ:'ตั้งสต็อก {n} สีของกล่อง MARD เป็นสีละ {p} เม็ดใช่ไหม? (จำนวนเดิมของสีเหล่านี้จะถูกแทนที่)',kitDone:'ใส่สต็อก {n} สีแล้ว',credit:'ค่าสี MARD จาก',fuse1:'ละลายน้อย — รูยังกว้าง เม็ดกลม',fuse2:'ละลายกลาง — รูเล็กลง แข็งแรง (แนะนำ)',fuse3:'ละลายเต็ม — รูปิด เรียบเป็นแผ่น',cm:'ซม.',palEmpty:'ยังไม่มีสีของฉัน เพิ่มได้ด้านล่าง',usedEmpty:'ยังไม่มีเม็ด เลือกสีแล้ววาดบนแผ่นได้เลย'},
 en:{app:'Bead Studio',tDesign:'Design',tImage:'Photo → pattern',tBuild:'Build mode',tCount:'Count & shop',tInv:'My stock',tIron:'Ironing guide',tProj:'Projects',
-undo:'Undo',redo:'Redo',mirrorX:'Mirror ↔',mirrorY:'Mirror ↕',grid:'Grid',symbols:'Symbols',lookBead:'Beads',lookFlat:'Ironed',fit:'Fit',
+undo:'Undo',redo:'Redo',mirrorX:'Mirror ↔',mirrorY:'Mirror ↕',grid:'Grid',symbols:'Symbols',lookBead:'Beads (before ironing)',lookFused:'Ironed (medium)',lookFlat:'Ironed (full)',fit:'Fit',
 approx:'Colours on screen are close approximations of the real beads.',usedTitle:'Colours in this pattern',edit:'Edit pattern',flipH:'Flip ↔',flipV:'Flip ↕',rot:'Rotate 90°',resize:'Resize',trim:'Trim empty',outline:'Outline',convertBrand:'Convert brand',clear:'Clear',exportPng:'Export image',
 customT:'Custom colours',add:'Add',customHint:'For other brands (Artkal, Ikea, no-name). Pick “My colours” in the brand list to paint with them.',
 search:'Search colour / code',code:'Code',name:'Name',dropT:'Drop a picture here or tap to choose one',dropS:'PNG with a transparent background works best for characters and logos.',original:'Original',result:'Bead result',noImg:'No picture yet.',
@@ -501,19 +501,23 @@ function css(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).col
 function sizeCv(c,w,h){const d=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+'px';c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return g}
 function symMap(p){const cnt=counts(p),m={};cnt.forEach(([k],i)=>m[k]=SYM[i%SYM.length]);return m}
 function drawPat(g,p,z,o={}){const {w,h,cells}=p,W=w*z,H=h*z,peg=o.peg||css('--peg'),dot=css('--pegdot'),dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
- g.fillStyle=peg;g.fillRect(0,0,W,H);const sm=o.sym&&z>=11?symMap(p):null;if(sm){g.font=`600 ${Math.round(z*0.48)}px Sarabun,sans-serif`;g.textAlign='center';g.textBaseline='middle'}
- const flat=S.look==='flat'||o.flat;
+ const L=o.flat?'flat':(o.look||S.look),iron=!o.flat&&L!=='bead',bg=iron?css('--bg'):peg;
+ g.fillStyle=bg;g.fillRect(0,0,W,H);const sm=o.sym&&z>=11&&!iron?symMap(p):null;if(sm){g.font=`600 ${Math.round(z*0.48)}px Sarabun,sans-serif`;g.textAlign='center';g.textBaseline='middle'}
+ const flat=L==='flat',rr=z*0.34,rnd=(x,y,w_,h_,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w_,y,x+w_,y+h_,r);g.arcTo(x+w_,y+h_,x,y+h_,r);g.arcTo(x,y+h_,x,y,r);g.arcTo(x,y,x+w_,y,r);g.closePath()};
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=o.prev&&o.prev.has(i)?o.prev.get(i):cells[i],px=x*z,py=y*z,cx=px+z/2,cy=py+z/2;
-  if(!k){if(z>=7){g.fillStyle=dot;g.beginPath();g.arc(cx,cy,Math.max(1,z*0.13),0,6.283);g.fill()}continue}
+  if(!k){if(!iron&&z>=7){g.fillStyle=dot;g.beginPath();g.arc(cx,cy,Math.max(1,z*0.13),0,6.283);g.fill()}continue}
   const c=COL[k];if(!c)continue;let a=1;if(o.focus&&o.focus!==k)a=0.16;if(o.region&&!o.region(x,y))a=Math.min(a,0.22);if(o.done&&p.done[i]&&!o.focus)a=Math.min(a,0.45);g.globalAlpha=a;
   g.fillStyle=c.hex;
-  if(flat||z<6){g.fillRect(px,py,z+0.5,z+0.5)}else{g.beginPath();g.arc(cx,cy,z*0.47,0,6.283);g.fill();if(z>=9){g.fillStyle=dark?'rgba(255,255,255,.12)':'rgba(255,255,255,.35)';g.beginPath();g.arc(cx-z*0.14,cy-z*0.16,z*0.12,0,6.283);g.fill();g.fillStyle=peg;g.beginPath();g.arc(cx,cy,z*0.15,0,6.283);g.fill();g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.stroke()}}
+  if(iron&&z>=4){const em=(dx,dy)=>{const X=x+dx,Y=y+dy;return X<0||Y<0||X>=w||Y>=h||!cells[Y*w+X]};
+   if(flat){g.fillRect(px,py,z+0.5,z+0.5);if(z>=8){g.fillStyle='rgba(255,255,255,.10)';g.fillRect(px,py,z,z*0.18)}g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=1;g.beginPath();if(em(0,-1)){g.moveTo(px,py+.5);g.lineTo(px+z,py+.5)}if(em(0,1)){g.moveTo(px,py+z-.5);g.lineTo(px+z,py+z-.5)}if(em(-1,0)){g.moveTo(px+.5,py);g.lineTo(px+.5,py+z)}if(em(1,0)){g.moveTo(px+z-.5,py);g.lineTo(px+z-.5,py+z)}g.stroke()}
+   else{rnd(px,py,z+0.4,z+0.4,rr);g.fill();g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=1;g.stroke();if(z>=7){g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.ellipse(cx-z*0.12,cy-z*0.16,z*0.2,z*0.1,-0.5,0,6.283);g.fill();g.fillStyle=bg;g.beginPath();g.arc(cx,cy,z*0.1,0,6.283);g.fill();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1;g.stroke()}}}
+  else if(flat||z<6){g.fillRect(px,py,z+0.5,z+0.5)}else{g.beginPath();g.arc(cx,cy,z*0.47,0,6.283);g.fill();if(z>=9){g.fillStyle=dark?'rgba(255,255,255,.12)':'rgba(255,255,255,.35)';g.beginPath();g.arc(cx-z*0.14,cy-z*0.16,z*0.12,0,6.283);g.fill();g.fillStyle=peg;g.beginPath();g.arc(cx,cy,z*0.15,0,6.283);g.fill();g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.stroke()}}
   if(sm){g.fillStyle=c.lite?'#111':'#fff';if(!flat&&z>=9){g.fillStyle=c.lite?'#111':'#fff';g.globalAlpha=a;g.fillText(sm[k],cx,cy+0.5)}else g.fillText(sm[k],cx,cy+0.5)}
   if(o.done&&p.done[i]){g.globalAlpha=1;g.strokeStyle=o.focus&&o.focus!==k?'rgba(11,143,139,.35)':'#0b8f8b';g.lineWidth=Math.max(1.5,z*0.12);g.beginPath();g.moveTo(px+z*0.22,cy);g.lineTo(px+z*0.42,py+z*0.72);g.lineTo(px+z*0.8,py+z*0.28);g.stroke()}}
  g.globalAlpha=1;
- if((o.grid??S.grid)&&z>=6){g.lineWidth=1;for(let x=0;x<=w;x++){g.strokeStyle=x%5===0?'rgba(120,130,140,.45)':'rgba(120,130,140,.18)';g.beginPath();g.moveTo(x*z+.5,0);g.lineTo(x*z+.5,H);g.stroke()}
+ if(!iron&&(o.grid??S.grid)&&z>=6){g.lineWidth=1;for(let x=0;x<=w;x++){g.strokeStyle=x%5===0?'rgba(120,130,140,.45)':'rgba(120,130,140,.18)';g.beginPath();g.moveTo(x*z+.5,0);g.lineTo(x*z+.5,H);g.stroke()}
   for(let y=0;y<=h;y++){g.strokeStyle=y%5===0?'rgba(120,130,140,.45)':'rgba(120,130,140,.18)';g.beginPath();g.moveTo(0,y*z+.5);g.lineTo(W,y*z+.5);g.stroke()}}
- const B=p.board||29;g.strokeStyle='#0b8f8b';g.lineWidth=2;for(let x=B;x<w;x+=B){g.beginPath();g.moveTo(x*z,0);g.lineTo(x*z,H);g.stroke()}for(let y=B;y<h;y+=B){g.beginPath();g.moveTo(0,y*z);g.lineTo(W,y*z);g.stroke()}
+ const B=iron?1e9:p.board||29;g.strokeStyle='#0b8f8b';g.lineWidth=2;for(let x=B;x<w;x+=B){g.beginPath();g.moveTo(x*z,0);g.lineTo(x*z,H);g.stroke()}for(let y=B;y<h;y+=B){g.beginPath();g.moveTo(0,y*z);g.lineTo(W,y*z);g.stroke()}
  if(o.rowBox){const [x0,y0,x1]=o.rowBox;g.strokeStyle='#ff5a5f';g.lineWidth=3;g.strokeRect(x0*z+1.5,y0*z+1.5,(x1-x0)*z-3,z-3)}}
 
 /* ---------- design view ---------- */
@@ -567,7 +571,8 @@ $('#zoom').oninput=e=>setZoom(+e.target.value);$('#zi').onclick=()=>setZoom(S.zo
 $('#undo').onclick=()=>restore(undoS,redoS);$('#redo').onclick=()=>restore(redoS,undoS);
 $('#mx').onchange=e=>{S.mx=e.target.checked;savePrefs()};$('#my').onchange=e=>{S.my=e.target.checked;savePrefs()};
 $('#gridT').onchange=e=>{S.grid=e.target.checked;draw();savePrefs()};$('#symT').onchange=e=>{S.sym=e.target.checked;draw();savePrefs()};
-$('#look').onchange=e=>{S.look=e.target.value;draw();savePrefs()};
+$('#look').onchange=e=>{S.look=e.target.value;$('#ilook').value=S.look;draw();savePrefs()};
+$('#ilook').onchange=e=>{S.look=e.target.value;$('#look').value=S.look;savePrefs();drawIres()};
 $('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;S.tool=b.dataset.tool;renderTools();savePrefs()};
 $('#palQ').oninput=renderSide;
 $('#brand').onchange=e=>{P.brand=e.target.value;if(BR[P.brand][0])S.color=BR[P.brand][0].k;touch();renderSide()};
@@ -607,7 +612,7 @@ async function exportDlg(){const B=P.board,bx=Math.ceil(P.w/B),by=Math.ceil(P.h/
  x.fillStyle='#1b1d24';x.font='600 20px Mitr,Sarabun,sans-serif';x.fillText(P.name+(bi>=0?` · ${t('boardN')} ${bi+1}`:''),m,30);x.font='14px Sarabun,sans-serif';x.fillStyle='#5f6574';x.fillText(`${w}×${h} · ${brandName(P.brand)} · ${cn.reduce((s,a)=>s+a[1],0)} ${t('beads')}`,m,48);
  x.save();x.translate(m,top);const keepLook=S.look;S.look='flat';const tmp={...sub};
  // use pattern-wide symbols
- const g2=x;drawPat(g2,tmp,z,{sym:false,peg:'#f3f4f6',grid:true});S.look=keepLook;
+ const g2=x;drawPat(g2,tmp,z,{sym:false,peg:'#f3f4f6',grid:true,flat:true});S.look=keepLook;
  if(sym&&z>=10){g2.font=`600 ${Math.round(z*0.5)}px Sarabun,sans-serif`;g2.textAlign='center';g2.textBaseline='middle';for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const k=sub.cells[yy*w+xx];if(!k||!COL[k])continue;g2.fillStyle=COL[k].lite?'#111':'#fff';g2.fillText(sm[k],xx*z+z/2,yy*z+z/2+0.5)}}
  x.restore();x.fillStyle='#5f6574';x.font='11px Sarabun,sans-serif';x.textAlign='center';for(let i=4;i<w;i+=5)x.fillText(String(x0+i+1),m+i*z+z/2,top-4);x.textAlign='right';for(let i=4;i<h;i+=5)x.fillText(String(y0+i+1),m-4,top+i*z+z/2+4);
  if(leg){x.textAlign='left';x.textBaseline='middle';let ly=top+h*z+m+10;cn.forEach(([k,n],i)=>{const o=COL[k];if(!o)return;const cx=m+(i%cols)*180,cy=ly+Math.floor(i/cols)*30;x.fillStyle=o.hex;x.beginPath();x.arc(cx+11,cy,11,0,6.283);x.fill();x.strokeStyle='rgba(0,0,0,.2)';x.stroke();x.fillStyle=o.lite?'#111':'#fff';x.font='600 12px Sarabun,sans-serif';x.textAlign='center';x.fillText(sm[k],cx+11,cy+1);x.textAlign='left';x.fillStyle='#1b1d24';x.font='13px Sarabun,sans-serif';x.fillText(`${o.code} ${nm(o)} × ${n}`,cx+28,cy)})}
@@ -631,6 +636,7 @@ function ilabels(){const s=$('#imc'),n=palSize(iopts());s.max=n;if(+s.value>n)s.
 function convertSoon(){ilabels();clearTimeout(iT);iT=setTimeout(convertImg,150)}
 ['#iw','#ibrand','#imc','#idith','#istock','#ibg','#itol','#ibr','#ico','#isa'].forEach(s=>$(s).addEventListener('input',convertSoon));
 $$('[data-w]').forEach(b=>b.onclick=()=>{$('#iw').value=b.dataset.w;convertSoon()});
+function drawIres(){if(!IRES)return;const {w,h,cells}=IRES,st=icv.parentElement,z=clamp(Math.floor((st.clientWidth-44)/w),2,24),gg2=sizeCv(icv,w*z,h*z);drawPat(gg2,{w,h,cells,board:29,done:[]},z,{grid:z>=8})}
 function convertImg(){if(!IMG)return;const o=iopts(),w=o.w,h=Math.max(1,Math.round(IMG.height*w/IMG.width));
  let src=IMG,sw=IMG.naturalWidth,sh=IMG.naturalHeight;while(sw/2>w*2&&sh/2>h*2){const tc=document.createElement('canvas');tc.width=Math.round(sw/2);tc.height=Math.round(sh/2);const tg=tc.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(src,0,0,tc.width,tc.height);src=tc;sw=tc.width;sh=tc.height}
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
@@ -644,7 +650,7 @@ function convertImg(){if(!IMG)return;const o=iopts(),w=o.w,h=Math.max(1,Math.rou
  const near=mk(pal),out=Array(n).fill(''),k=o.dith===2?0.5:1,buf=px.slice();
  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=y*w+xx;if(isBg[i])continue;const r=clamp(Math.round(buf[i*3]),0,255),gg=clamp(Math.round(buf[i*3+1]),0,255),b=clamp(Math.round(buf[i*3+2]),0,255),c=near(r,gg,b);out[i]=c.k;
   if(o.dith){const er=[(buf[i*3]-c.rgb[0])*k,(buf[i*3+1]-c.rgb[1])*k,(buf[i*3+2]-c.rgb[2])*k];for(const [dx,dy,f] of [[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]]){const X=xx+dx,Y=y+dy;if(X<0||X>=w||Y>=h)continue;const j=Y*w+X;if(isBg[j])continue;buf[j*3]+=er[0]*f;buf[j*3+1]+=er[1]*f;buf[j*3+2]+=er[2]*f}}}
- IRES={w,h,cells:out,brand:o.brand};const st=icv.parentElement,z=clamp(Math.floor((st.clientWidth-44)/w),2,24),gg2=sizeCv(icv,w*z,h*z);drawPat(gg2,{w,h,cells:out,board:29,done:[]},z,{grid:z>=8});
+ IRES={w,h,cells:out,brand:o.brand};drawIres();
  const cn={};out.forEach(v=>{if(v)cn[v]=(cn[v]||0)+1});$('#istat').textContent=`${w}×${h} · ${fmt(out.filter(Boolean).length)} ${t('beads')} · ${Object.keys(cn).length} ${t('colours')} · ${Math.ceil(w/29)*Math.ceil(h/29)} ${t('boards')}`}
 $('#imake').onclick=()=>{if(!IRES)return;const p=newProj($('#iname').value.trim()||t('result'),IRES.w,IRES.h,IRES.brand,29);p.cells=IRES.cells.slice();S.projects[p.id]=p;dirty.add(p.id);queueSave();openProj(p.id);switchTab('design');setZoom(fitZoom($('#stage'),P));toast(t('created'))};
 
@@ -739,7 +745,7 @@ function renderTab(){if(!P)return;const v=S.tab;if(v==='design'){draw();renderSi
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)switchTab(b.dataset.v)};
 function brandOpts(sel){return BRANDS.map(b=>`<option value="${b}"${b===sel?' selected':''}>${esc(brandName(b))}</option>`).join('')}
 function renderAll(){applyLang();renderTools();renderProjSel();$('#ibrand').innerHTML=brandOpts($('#ibrand').value||P.brand);$('#nBrand').innerHTML=brandOpts($('#nBrand').value||'mard');$('#invBrand').innerHTML=brandOpts($('#invBrand').value||P.brand);
- $('#zoom').value=S.zoom;$('#mx').checked=S.mx;$('#my').checked=S.my;$('#gridT').checked=S.grid;$('#symT').checked=S.sym;$('#look').value=S.look;melt();fmtT();switchTab(S.tab)}
+ $('#zoom').value=S.zoom;$('#mx').checked=S.mx;$('#my').checked=S.my;$('#gridT').checked=S.grid;$('#symT').checked=S.sym;$('#look').value=S.look;$('#ilook').value=S.look;melt();fmtT();switchTab(S.tab)}
 $('#lang').onchange=e=>{S.lang=e.target.value;savePrefs();renderAll()};
 let toastT=0;function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2000)}
 function modal(html,o={}){return new Promise(res=>{const m=$('#modal');$('#mbody').innerHTML=html;$('#mok').textContent=o.ok||t('ok');$('#mcancel').textContent=t('cancel');m.hidden=false;const f=$('#mbody').querySelector('input,select');(f||$('#mok')).focus();
