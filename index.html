@@ -195,6 +195,7 @@ pre,.scroll{overflow-x:auto}
    </div>
   </div>
   <div class="card" style="display:grid;gap:12px">
+   <label class="c"><input type="checkbox" id="ipix"><span data-i="pixArt">Pixel art: one picture pixel = one bead (auto-detect)</span></label>
    <label class="f"><span><span data-i="widthB">Width (beads)</span><b id="iwV"></b></span><input type="range" id="iw" min="8" max="200" value="29"></label>
    <div class="row"><button class="btn sm" data-w="29">29 · 1</button><button class="btn sm" data-w="58">58 · 2×</button><button class="btn sm" data-w="87">87 · 3×</button><button class="btn sm" data-w="116">116 · 4×</button></div>
    <label class="f"><span data-i="brandL">Bead brand</span><select id="ibrand"></select></label>
@@ -384,7 +385,7 @@ approx:'สีบนจอเป็นค่าใกล้เคียงขอ
 customT:'สีของฉันเอง',add:'เพิ่ม',customHint:'สำหรับยี่ห้ออื่น (Artkal, Ikea, ไม่มียี่ห้อ) เลือก “สีของฉัน” ในรายการยี่ห้อเพื่อใช้ระบาย',
 search:'ค้นหาสี / รหัส',code:'รหัส',name:'ชื่อสี',dropT:'ลากรูปมาวาง กด Ctrl+V เพื่อวางรูป หรือแตะเพื่อเลือกรูป',imgUrlBad:'โหลดรูปจากลิงก์นี้ไม่ได้ ลองบันทึกรูปแล้วลากไฟล์มาแทน',dropS:'รูป PNG พื้นหลังใส เหมาะกับตัวการ์ตูนและโลโก้ที่สุด',original:'รูปต้นฉบับ',result:'ผลลัพธ์แบบเม็ด',noImg:'ยังไม่มีรูป',
 widthB:'ความกว้าง (เม็ด)',brandL:'ยี่ห้อเม็ด',maxC:'จำนวนสีสูงสุด',dither:'การเกลี่ยสี',dNone:'ไม่เกลี่ย (คมชัด เหมาะกับพิกเซลอาร์ต)',dFS:'Floyd–Steinberg (รูปถ่ายเนียนขึ้น)',dHalf:'เกลี่ยเบาๆ (ครึ่งเดียว)',
-onlyStock:'ใช้เฉพาะสีที่มีในสต็อก',rmBg:'ลบพื้นหลัง (สีที่มุมรูป)',tol:'ความไวการลบพื้นหลัง',bright:'ความสว่าง',contrast:'คอนทราสต์',sat:'ความสดของสี',pname:'ชื่อโปรเจกต์',makeProj:'สร้างโปรเจกต์จากรูปนี้',
+onlyStock:'ใช้เฉพาะสีที่มีในสต็อก',pixArt:'ภาพพิกเซล: 1 พิกเซลในรูป = 1 เม็ด (ตรวจจับอัตโนมัติ)',pixFound:'เจอภาพพิกเซล {w}×{h} ช่อง (ช่องละ {p} px)',pixNone:'ไม่เจอตารางพิกเซลในรูปนี้ ใช้การย่อรูปแบบปกติแทน',rmBg:'ลบพื้นหลัง (สีที่มุมรูป)',tol:'ความไวการลบพื้นหลัง',bright:'ความสว่าง',contrast:'คอนทราสต์',sat:'ความสดของสี',pname:'ชื่อโปรเจกต์',makeProj:'สร้างโปรเจกต์จากรูปนี้',
 board:'แผ่นเพ็ก',progress:'ความคืบหน้า',buildHint:'โหมด ✓ ติ๊ก: แตะเม็ดบนแผ่นเพื่อติ๊กว่าวางแล้ว ลากเพื่อติ๊กหลายเม็ด แตะป้ายในแถวเพื่อติ๊กทั้งช่วง หรือกด ✓ ข้างสีเพื่อติ๊กสีนั้นทั้งแผ่น · โหมด ✋ เลื่อน: ใช้นิ้วเลื่อนดูแผ่นได้โดยไม่ติ๊กพลาด',mTick:'✓ ติ๊ก',mMove:'✋ เลื่อน',tickCol:'ติ๊ก/ยกเลิกสีนี้ทั้งแผ่น',rowDone:'แถวนี้เสร็จ ไปแถวถัดไป',byColour:'ตามสี (แตะเพื่อไฮไลต์)',showAll:'แสดงทุกสี',resetProg:'ล้างความคืบหน้า',
 code2:'รหัส',colour:'สี',need:'ต้องใช้',have:'มีอยู่',short:'ขาด',packs:'แพ็ก',shopSet:'ตั้งค่าการซื้อ',beadType:'ขนาดเม็ด',spare:'เผื่อเม็ด (%)',packSize:'จำนวนเม็ดต่อแพ็ก',packPrice:'ราคาต่อแพ็ก (฿)',speed:'ความเร็วของคุณ (เม็ด/นาที)',copyList:'คัดลอกรายการซื้อ',deduct:'ทำเสร็จแล้ว: หักเม็ดออกจากสต็อก',
 onlyOwned:'เฉพาะสีที่ฉันมี',lowAt:'เตือนเมื่อน้อยกว่า',quick:'เติมเร็ว',inProj:'โปรเจกต์นี้',timerT:'ตัวจับเวลารีด',cool2:'ทับ 2 นาที',start:'เริ่ม',reset:'รีเซ็ต',pause:'หยุด',timerHint:'มีเสียงเตือนเมื่อหมดเวลา เริ่มนับตอนเตาแตะกระดาษ',
@@ -403,7 +404,7 @@ approx:'Colours on screen are close approximations of the real beads.',usedTitle
 customT:'Custom colours',add:'Add',customHint:'For other brands (Artkal, Ikea, no-name). Pick “My colours” in the brand list to paint with them.',
 search:'Search colour / code',code:'Code',name:'Name',dropT:'Drop a picture, paste one with Ctrl+V, or tap to choose one',imgUrlBad:'Could not load that picture from its link. Save it and drop the file instead.',dropS:'PNG with a transparent background works best for characters and logos.',original:'Original',result:'Bead result',noImg:'No picture yet.',
 widthB:'Width (beads)',brandL:'Bead brand',maxC:'Max colours',dither:'Dithering',dNone:'None (clean, best for pixel art)',dFS:'Floyd–Steinberg (smoother photos)',dHalf:'Light (half strength)',
-onlyStock:'Only colours I have in stock',rmBg:'Remove background (corner colour)',tol:'Background tolerance',bright:'Brightness',contrast:'Contrast',sat:'Saturation',pname:'Project name',makeProj:'Create project from this',
+onlyStock:'Only colours I have in stock',pixArt:'Pixel art: one picture pixel = one bead (auto-detect)',pixFound:'Pixel art found: {w}×{h} cells ({p} px each)',pixNone:'No pixel grid found in this picture, using normal resizing',rmBg:'Remove background (corner colour)',tol:'Background tolerance',bright:'Brightness',contrast:'Contrast',sat:'Saturation',pname:'Project name',makeProj:'Create project from this',
 board:'Board',progress:'Progress',buildHint:'✓ Tick mode: tap beads on the board to tick them off, drag to tick many, tap a chip in the row to tick that run, or press ✓ beside a colour to tick it on the whole board. ✋ Move mode: scroll the board with your finger without ticking by mistake.',mTick:'✓ Tick',mMove:'✋ Move',tickCol:'Tick / untick this colour on the board',rowDone:'Mark row done, next row',byColour:'By colour (tap to highlight)',showAll:'Show all colours',resetProg:'Reset progress',
 code2:'Code',colour:'Colour',need:'Need',have:'Have',short:'Short',packs:'Packs',shopSet:'Shopping settings',beadType:'Bead size',spare:'Spare beads (%)',packSize:'Beads per pack',packPrice:'Price per pack (฿)',speed:'Your speed (beads / minute)',copyList:'Copy shopping list',deduct:'Finished: take beads out of my stock',
 onlyOwned:'Only colours I own',lowAt:'Low when under',quick:'Quick add',inProj:'This project',timerT:'Ironing timer',cool2:'Cool 2 min',start:'Start',reset:'Reset',pause:'Pause',timerHint:'Beeps when time is up. Start when the iron touches the paper.',
@@ -627,7 +628,24 @@ async function copyText(s){try{await navigator.clipboard.writeText(s);toast(t('c
 /* ---------- photo → pattern ---------- */
 let IMG=null,IRES=null,iT=0;
 const icv=$('#icv');
-function loadImg(f){if(!f||!f.type.startsWith('image/'))return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{IMG=im;$('#origBox').innerHTML='';const c=im.cloneNode();c.alt='';$('#origBox').append(c);if(!$('#iname').value)$('#iname').value=f.name.replace(/\.[^.]+$/,'').slice(0,40);convertSoon()};im.src=url}
+function detectGrid(im){let W=im.naturalWidth,H=im.naturalHeight;const sc=Math.min(1,1600/Math.max(W,H));W=Math.round(W*sc);H=Math.round(H*sc);if(W<16||H<16)return null;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+ const df=(a,b)=>Math.abs(d[a]-d[b])+Math.abs(d[a+1]-d[b+1])+Math.abs(d[a+2]-d[b+2])+Math.abs(d[a+3]-d[b+3]),Ex=new Float32Array(W),Ey=new Float32Array(H);
+ for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const i=(y*W+xx)*4;if(xx&&df(i,i-4)>48)Ex[xx]++;if(y&&df(i,i-W*4)>48)Ey[y]++}
+ const nz=E=>{const a=[];E.forEach((v,i)=>{if(v)a.push(i)});return a},ix=nz(Ex),iy=nz(Ey);
+ if(ix.length<4||iy.length<4)return null;
+ const fit=(E,idx,p)=>{const nb=Math.ceil(p),hb=new Float32Array(nb);let tot=0;for(const i of idx){hb[Math.floor(i%p)]+=E[i];tot+=E[i]}let best=0,ph=0;for(let b=0;b<nb;b++){const v=hb[(b-1+nb)%nb]+hb[b]+hb[(b+1)%nb];if(v>best){best=v;ph=b}}return{s:tot?best/tot:0,ph,tot}};
+ const cand=[];for(let p=4;p<=Math.min(W,H)/4;p+=p<40?0.05:0.1){const a=fit(Ex,ix,p),b=fit(Ey,iy,p);cand.push({p,a,b,s:(a.s*a.tot+b.s*b.tot)/(a.tot+b.tot)})}
+ if(!cand.length)return null;const top=Math.max(...cand.map(c=>c.s));if(top<0.75)return null;
+ const ok=cand.filter(c=>c.s>=top*0.92),pm=ok[ok.length-1].p,g=ok.filter(c=>c.p>=pm-0.6).sort((a,b)=>b.s-a.s)[0],p=g.p,ex=v=>(v-3/p)/(1-3/p);
+ if(p<5||ex(g.a.s)<0.6||ex(g.b.s)<0.6)return null;
+ const cells=(ph,L)=>{const xs=ph%p,out=[];for(let s0=xs-p;s0+p/2<L;s0+=p)if(s0+p/2>=0)out.push(s0);return out},cx=cells(g.a.ph+0.5,W),cy=cells(g.b.ph+0.5,H);
+ if(cx.length<4||cy.length<4)return null;
+ const oc=document.createElement('canvas');oc.width=cx.length;oc.height=cy.length;const ox=oc.getContext('2d'),od=ox.createImageData(cx.length,cy.length);
+ cy.forEach((y0,j)=>cx.forEach((x0,i)=>{const m=new Map();let bk=null,bn=0;for(let y=Math.max(0,Math.round(y0+p*0.25));y<=Math.min(H-1,Math.round(y0+p*0.75));y++)for(let xx=Math.max(0,Math.round(x0+p*0.25));xx<=Math.min(W-1,Math.round(x0+p*0.75));xx++){const q=(y*W+xx)*4,k=(d[q]>>4)<<12|(d[q+1]>>4)<<8|(d[q+2]>>4)<<4|(d[q+3]>>4);let e=m.get(k);if(!e)m.set(k,e=[0,0,0,0,0]);e[0]+=d[q];e[1]+=d[q+1];e[2]+=d[q+2];e[3]+=d[q+3];e[4]++;if(e[4]>bn){bn=e[4];bk=e}}
+  const o=(j*cx.length+i)*4;if(bk)for(let z=0;z<4;z++)od.data[o+z]=Math.round(bk[z]/bk[4])}));
+ ox.putImageData(od,0,0);return{nx:cx.length,ny:cy.length,p:Math.round(p/sc*10)/10,canvas:oc}}
+function loadImg(f){if(!f||!f.type.startsWith('image/'))return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{IMG=im;IMG._grid=detectGrid(im);$('#ipix').checked=!!IMG._grid;if(IMG._grid)toast(t('pixFound',{w:IMG._grid.nx,h:IMG._grid.ny,p:IMG._grid.p}));$('#origBox').innerHTML='';const c=im.cloneNode();c.alt='';$('#origBox').append(c);if(!$('#iname').value)$('#iname').value=f.name.replace(/\.[^.]+$/,'').slice(0,40);convertSoon()};im.src=url}
 $('#imgIn').onchange=e=>loadImg(e.target.files[0]);
 const drop=$('#drop');['dragenter','dragover'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.remove('over')}));function imgFromData(dt){if(!dt)return null;for(const it of dt.items||[])if(it.kind==='file'&&it.type.startsWith('image/'))return it.getAsFile();for(const f of dt.files||[])if(f.type.startsWith('image/'))return f;return null}
 async function imgFromUrl(dt){let u=(dt.getData('text/uri-list')||'').split(/\s+/).find(x=>x&&!x.startsWith('#'));if(!u){const m=/<img[^>]+src=["']([^"']+)/i.exec(dt.getData('text/html')||'');if(m)u=m[1]}if(!u)return;try{const r=await fetch(u);const b=await r.blob();if(!b.type.startsWith('image/'))throw 0;takeImg(new File([b],(u.split('/').pop()||'').split('?')[0],{type:b.type}))}catch(e){toast(t('imgUrlBad'))}}
@@ -638,14 +656,16 @@ window.addEventListener('drop',e=>{const dt=e.dataTransfer;if(!dt)return;const f
 document.addEventListener('paste',e=>{const f=imgFromData(e.clipboardData);if(!f)return;e.preventDefault();takeImg(f)});
 function iopts(){return{w:+$('#iw').value,brand:$('#ibrand').value,max:+$('#imc').value,dith:+$('#idith').value,stock:$('#istock').checked,bg:$('#ibg').checked,tol:+$('#itol').value,br:+$('#ibr').value,co:+$('#ico').value,sa:+$('#isa').value}}
 function palSize(o){let n=BR[o.brand].length;if(o.stock){const f=BR[o.brand].filter(c=>(S.inv[c.k]||0)>0).length;if(f)n=f}return Math.max(2,n)}
-function ilabels(){const s=$('#imc'),n=palSize(iopts());s.max=n;if(+s.value>n)s.value=n;const o=iopts();$('#iwV').textContent=`${o.w} × ${IMG?Math.max(1,Math.round(IMG.height*o.w/IMG.width)):'?'}`;$('#imcV').textContent=`${o.max} / ${palSize(o)}`;$('#itolV').textContent=o.tol;$('#ibrV').textContent=o.br;$('#icoV').textContent=o.co;$('#isaV').textContent=o.sa}
+function ilabels(){const s=$('#imc'),n=palSize(iopts());s.max=n;if(+s.value>n)s.value=n;const o=iopts(),G=pixGrid();$('#iw').disabled=!!G;for(const b of $$('[data-w]'))b.disabled=!!G;$('#iwV').textContent=G?`${G.nx} × ${G.ny}`:`${o.w} × ${IMG?Math.max(1,Math.round(IMG.height*o.w/IMG.width)):'?'}`;$('#imcV').textContent=`${o.max} / ${palSize(o)}`;$('#itolV').textContent=o.tol;$('#ibrV').textContent=o.br;$('#icoV').textContent=o.co;$('#isaV').textContent=o.sa}
+function pixGrid(){return IMG&&$('#ipix').checked?IMG._grid:null}
+$('#ipix').addEventListener('change',()=>{if($('#ipix').checked&&IMG&&!IMG._grid){$('#ipix').checked=false;toast(t('pixNone'))}});
 function convertSoon(){ilabels();clearTimeout(iT);iT=setTimeout(convertImg,150)}
-['#iw','#ibrand','#imc','#idith','#istock','#ibg','#itol','#ibr','#ico','#isa'].forEach(s=>$(s).addEventListener('input',convertSoon));
+['#ipix','#iw','#ibrand','#imc','#idith','#istock','#ibg','#itol','#ibr','#ico','#isa'].forEach(s=>$(s).addEventListener('input',convertSoon));
 $$('[data-w]').forEach(b=>b.onclick=()=>{$('#iw').value=b.dataset.w;convertSoon()});
 function drawIres(){if(!IRES)return;const {w,h,cells}=IRES,st=icv.parentElement,z=clamp(Math.floor((st.clientWidth-44)/w),2,24),gg2=sizeCv(icv,w*z,h*z);drawPat(gg2,{w,h,cells,board:29,done:[]},z,{grid:z>=8})}
-function convertImg(){if(!IMG)return;const o=iopts(),w=o.w,h=Math.max(1,Math.round(IMG.height*w/IMG.width));
- let src=IMG,sw=IMG.naturalWidth,sh=IMG.naturalHeight;while(sw/2>w*2&&sh/2>h*2){const tc=document.createElement('canvas');tc.width=Math.round(sw/2);tc.height=Math.round(sh/2);const tg=tc.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(src,0,0,tc.width,tc.height);src=tc;sw=tc.width;sh=tc.height}
- const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+function convertImg(){if(!IMG)return;const o=iopts(),G=pixGrid(),w=G?G.nx:o.w,h=G?G.ny:Math.max(1,Math.round(IMG.height*w/IMG.width));
+ let src=G?G.canvas:IMG,sw=G?w:IMG.naturalWidth,sh=G?h:IMG.naturalHeight;while(!G&&sw/2>w*2&&sh/2>h*2){const tc=document.createElement('canvas');tc.width=Math.round(sw/2);tc.height=Math.round(sh/2);const tg=tc.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(src,0,0,tc.width,tc.height);src=tc;sw=tc.width;sh=tc.height}
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=!G;x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
  const n=w*h,px=new Float32Array(n*3),al=new Uint8Array(n),cf=(259*(o.co*2.55+255))/(255*(259-o.co*2.55)),sf=1+o.sa/100;
  for(let i=0;i<n;i++){let r=d[i*4],gg=d[i*4+1],b=d[i*4+2];al[i]=d[i*4+3];r+=o.br*2.55;gg+=o.br*2.55;b+=o.br*2.55;r=cf*(r-128)+128;gg=cf*(gg-128)+128;b=cf*(b-128)+128;const gr=0.299*r+0.587*gg+0.114*b;r=gr+(r-gr)*sf;gg=gr+(gg-gr)*sf;b=gr+(b-gr)*sf;px[i*3]=clamp(r,0,255);px[i*3+1]=clamp(gg,0,255);px[i*3+2]=clamp(b,0,255)}
  let pal=BR[o.brand];if(o.stock){const f=pal.filter(c=>(S.inv[c.k]||0)>0);if(f.length)pal=f;else toast(t('noStock'))}if(!pal.length)pal=BR.hama;
