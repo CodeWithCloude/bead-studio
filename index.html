@@ -92,7 +92,8 @@ tr.short td{background:color-mix(in srgb,var(--coral) 10%,transparent)}
 .run .bead{width:26px;height:26px}
 .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
 .prog{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;padding:4px;border-radius:8px;cursor:pointer;border:0;background:none;text-align:left;width:100%}
-.prog.on{background:var(--teal2)}.prog .bead{width:26px;height:26px}
+.prog.on{background:var(--teal2)}.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+button.run{font:inherit;color:inherit;cursor:pointer;min-height:40px}button.run.ok{opacity:.55;text-decoration:line-through;background:var(--teal2)}button.run.ok::after{content:'✓';color:var(--teal);font-weight:700}.prog .bead{width:26px;height:26px}
 .projs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .pcard{background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:8px}
 .pcard canvas{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--peg);border-radius:8px}
@@ -114,7 +115,7 @@ footer{padding:16px max(2vw,14px) 28px;font-size:13px;color:var(--mute)}footer a
 pre,.scroll{overflow-x:auto}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:960px){.design{grid-template-columns:minmax(0,1fr);height:auto}.tools{flex-direction:row;flex-wrap:wrap;order:2}.design .mid{order:1}.stage{height:62vh}.side{order:3;overflow:visible}.two{grid-template-columns:minmax(0,1fr)}.sep{width:1px;height:auto;margin:0 4px}}
-@media(max-width:600px){.prev{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.top h1{font-size:19px}}
+@media(max-width:600px){#bstage{height:50vh!important}.prev{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.top h1{font-size:19px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -217,12 +218,13 @@ pre,.scroll{overflow-x:auto}
   <div class="mid" style="grid-template-rows:auto minmax(0,1fr)">
    <div class="row"><label class="f" style="min-width:150px"><span data-i="board">Board</span><select id="bBoard"></select></label>
     <span class="row" style="gap:4px;align-self:end"><button class="btn sm" id="bzo" aria-label="Zoom out">−</button><button class="btn sm" id="bzi" aria-label="Zoom in">+</button><button class="btn sm" id="bfit" data-i="fit">Fit</button></span>
-    <label class="c" style="align-self:end"><input type="checkbox" id="bSym" checked><span data-i="symbols">Symbols</span></label></div>
+    <label class="c" style="align-self:end"><input type="checkbox" id="bSym" checked><span data-i="symbols">Symbols</span></label>
+    <span class="row" style="gap:4px;align-self:end"><button class="btn sm" id="bmTick" data-i="mTick">✓ Tick</button><button class="btn sm" id="bmMove" data-i="mMove">✋ Move</button><button class="btn sm" id="bUndo" data-i="undo">Undo</button></span></div>
    <div class="stage" id="bstage" style="height:68vh"><canvas id="bcv"></canvas></div>
   </div>
   <div style="display:grid;gap:12px">
    <div class="card"><h3 data-i="progress">Progress</h3><div class="bar"><i id="bBar"></i></div><div class="muted" id="bProg" style="margin-top:6px"></div>
-    <p class="muted" data-i="buildHint">Tap beads on the board to tick them off. Drag to tick many.</p></div>
+    <p class="muted" data-i="buildHint">Tap beads to tick them off.</p></div>
    <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0" id="rowT"></h3><span class="row" style="gap:4px"><button class="btn sm" id="rPrev">↑</button><button class="btn sm" id="rNext">↓</button></span></div>
     <div class="rowguide" id="rowG" style="margin:10px 0"></div>
     <button class="btn sm pri" id="rDone" data-i="rowDone">Mark row done, next row</button></div>
@@ -383,7 +385,7 @@ customT:'สีของฉันเอง',add:'เพิ่ม',customHint:'�
 search:'ค้นหาสี / รหัส',code:'รหัส',name:'ชื่อสี',dropT:'ลากรูปมาวางตรงนี้ หรือแตะเพื่อเลือกรูป',dropS:'รูป PNG พื้นหลังใส เหมาะกับตัวการ์ตูนและโลโก้ที่สุด',original:'รูปต้นฉบับ',result:'ผลลัพธ์แบบเม็ด',noImg:'ยังไม่มีรูป',
 widthB:'ความกว้าง (เม็ด)',brandL:'ยี่ห้อเม็ด',maxC:'จำนวนสีสูงสุด',dither:'การเกลี่ยสี',dNone:'ไม่เกลี่ย (คมชัด เหมาะกับพิกเซลอาร์ต)',dFS:'Floyd–Steinberg (รูปถ่ายเนียนขึ้น)',dHalf:'เกลี่ยเบาๆ (ครึ่งเดียว)',
 onlyStock:'ใช้เฉพาะสีที่มีในสต็อก',rmBg:'ลบพื้นหลัง (สีที่มุมรูป)',tol:'ความไวการลบพื้นหลัง',bright:'ความสว่าง',contrast:'คอนทราสต์',sat:'ความสดของสี',pname:'ชื่อโปรเจกต์',makeProj:'สร้างโปรเจกต์จากรูปนี้',
-board:'แผ่นเพ็ก',progress:'ความคืบหน้า',buildHint:'แตะเม็ดบนแผ่นเพื่อติ๊กว่าวางแล้ว ลากเพื่อติ๊กหลายเม็ด',rowDone:'แถวนี้เสร็จ ไปแถวถัดไป',byColour:'ตามสี (แตะเพื่อไฮไลต์)',showAll:'แสดงทุกสี',resetProg:'ล้างความคืบหน้า',
+board:'แผ่นเพ็ก',progress:'ความคืบหน้า',buildHint:'โหมด ✓ ติ๊ก: แตะเม็ดบนแผ่นเพื่อติ๊กว่าวางแล้ว ลากเพื่อติ๊กหลายเม็ด แตะป้ายในแถวเพื่อติ๊กทั้งช่วง หรือกด ✓ ข้างสีเพื่อติ๊กสีนั้นทั้งแผ่น · โหมด ✋ เลื่อน: ใช้นิ้วเลื่อนดูแผ่นได้โดยไม่ติ๊กพลาด',mTick:'✓ ติ๊ก',mMove:'✋ เลื่อน',tickCol:'ติ๊ก/ยกเลิกสีนี้ทั้งแผ่น',rowDone:'แถวนี้เสร็จ ไปแถวถัดไป',byColour:'ตามสี (แตะเพื่อไฮไลต์)',showAll:'แสดงทุกสี',resetProg:'ล้างความคืบหน้า',
 code2:'รหัส',colour:'สี',need:'ต้องใช้',have:'มีอยู่',short:'ขาด',packs:'แพ็ก',shopSet:'ตั้งค่าการซื้อ',beadType:'ขนาดเม็ด',spare:'เผื่อเม็ด (%)',packSize:'จำนวนเม็ดต่อแพ็ก',packPrice:'ราคาต่อแพ็ก (฿)',speed:'ความเร็วของคุณ (เม็ด/นาที)',copyList:'คัดลอกรายการซื้อ',deduct:'ทำเสร็จแล้ว: หักเม็ดออกจากสต็อก',
 onlyOwned:'เฉพาะสีที่ฉันมี',lowAt:'เตือนเมื่อน้อยกว่า',quick:'เติมเร็ว',inProj:'โปรเจกต์นี้',timerT:'ตัวจับเวลารีด',cool2:'ทับ 2 นาที',start:'เริ่ม',reset:'รีเซ็ต',pause:'หยุด',timerHint:'มีเสียงเตือนเมื่อหมดเวลา เริ่มนับตอนเตาแตะกระดาษ',
 newProj:'โปรเจกต์ใหม่',preset:'ขนาดแผ่น',custom:'กำหนดเอง',w:'กว้าง',h:'สูง',boardSize:'ขนาดแผ่นเพ็ก',create:'สร้าง',backup:'สำรอง & ย้ายเครื่อง',backupHint:'โปรเจกต์บันทึกอัตโนมัติ ส่งออกเป็นไฟล์เพื่อเก็บสำรองหรือย้ายไปเครื่องอื่น',importF:'นำเข้าไฟล์โปรเจกต์',
@@ -402,7 +404,7 @@ customT:'Custom colours',add:'Add',customHint:'For other brands (Artkal, Ikea, n
 search:'Search colour / code',code:'Code',name:'Name',dropT:'Drop a picture here or tap to choose one',dropS:'PNG with a transparent background works best for characters and logos.',original:'Original',result:'Bead result',noImg:'No picture yet.',
 widthB:'Width (beads)',brandL:'Bead brand',maxC:'Max colours',dither:'Dithering',dNone:'None (clean, best for pixel art)',dFS:'Floyd–Steinberg (smoother photos)',dHalf:'Light (half strength)',
 onlyStock:'Only colours I have in stock',rmBg:'Remove background (corner colour)',tol:'Background tolerance',bright:'Brightness',contrast:'Contrast',sat:'Saturation',pname:'Project name',makeProj:'Create project from this',
-board:'Board',progress:'Progress',buildHint:'Tap beads on the board to tick them off. Drag to tick many.',rowDone:'Mark row done, next row',byColour:'By colour (tap to highlight)',showAll:'Show all colours',resetProg:'Reset progress',
+board:'Board',progress:'Progress',buildHint:'✓ Tick mode: tap beads on the board to tick them off, drag to tick many, tap a chip in the row to tick that run, or press ✓ beside a colour to tick it on the whole board. ✋ Move mode: scroll the board with your finger without ticking by mistake.',mTick:'✓ Tick',mMove:'✋ Move',tickCol:'Tick / untick this colour on the board',rowDone:'Mark row done, next row',byColour:'By colour (tap to highlight)',showAll:'Show all colours',resetProg:'Reset progress',
 code2:'Code',colour:'Colour',need:'Need',have:'Have',short:'Short',packs:'Packs',shopSet:'Shopping settings',beadType:'Bead size',spare:'Spare beads (%)',packSize:'Beads per pack',packPrice:'Price per pack (฿)',speed:'Your speed (beads / minute)',copyList:'Copy shopping list',deduct:'Finished: take beads out of my stock',
 onlyOwned:'Only colours I own',lowAt:'Low when under',quick:'Quick add',inProj:'This project',timerT:'Ironing timer',cool2:'Cool 2 min',start:'Start',reset:'Reset',pause:'Pause',timerHint:'Beeps when time is up. Start when the iron touches the paper.',
 newProj:'New project',preset:'Board preset',custom:'Custom',w:'Width',h:'Height',boardSize:'Board size',create:'Create',backup:'Backup & move',backupHint:'Projects save automatically. Export a project as a file to keep a copy or move it to another device.',importF:'Import project file',
@@ -647,25 +649,31 @@ function convertImg(){if(!IMG)return;const o=iopts(),w=o.w,h=Math.max(1,Math.rou
 $('#imake').onclick=()=>{if(!IRES)return;const p=newProj($('#iname').value.trim()||t('result'),IRES.w,IRES.h,IRES.brand,29);p.cells=IRES.cells.slice();S.projects[p.id]=p;dirty.add(p.id);queueSave();openProj(p.id);switchTab('design');setZoom(fitZoom($('#stage'),P));toast(t('created'))};
 
 /* ---------- build mode ---------- */
-const bcv=$('#bcv');let bz=LS.get('bz',16),bFocus=null,bDrag=null;
+const bcv=$('#bcv');let bz=LS.get('bz',16),bFocus=null,bDrag=null,bMode=LS.get('bmode','tick'),bUndo=[];
+function pushB(){bUndo.push({d:P.done.slice(),r:P.row});if(bUndo.length>60)bUndo.shift()}
 function boardInfo(){const B=P.board,bx=Math.ceil(P.w/B),by=Math.ceil(P.h/B),i=clamp(P.bsel,0,bx*by-1),x0=(i%bx)*B,y0=Math.floor(i/bx)*B;return{B,bx,by,i,x0,y0,x1:Math.min(P.w,x0+B),y1:Math.min(P.h,y0+B)}}
 function renderBuild(){const b=boardInfo();$('#bBoard').innerHTML=Array.from({length:b.bx*b.by},(_,i)=>`<option value="${i}"${i===b.i?' selected':''}>${esc(t('boardN'))} ${i+1} / ${b.bx*b.by}</option>`).join('');
  P.row=clamp(P.row,0,b.y1-b.y0-1);const ry=b.y0+P.row;
  const z=bz,gb=sizeCv(bcv,P.w*z,P.h*z);drawPat(gb,P,z,{sym:$('#bSym').checked,done:true,focus:bFocus,region:b.bx*b.by>1?(x,y)=>x>=b.x0&&x<b.x1&&y>=b.y0&&y<b.y1:null,rowBox:[b.x0,ry,b.x1]});
  const tot=P.cells.filter(Boolean).length,dn=P.cells.reduce((s,k,i)=>s+(k&&P.done[i]?1:0),0);$('#bBar').style.width=(tot?dn/tot*100:0)+'%';$('#bProg').textContent=`${fmt(dn)} / ${fmt(tot)} ${t('done')} · ${tot?Math.round(dn/tot*100):0}%`;
  $('#rowT').textContent=`${t('row')} ${P.row+1} ${t('of')} ${b.y1-b.y0}${b.bx*b.by>1?` · ${t('boardN')} ${b.i+1}`:''}`;
- const runs=[];let last=null;for(let x=b.x0;x<b.x1;x++){const k=P.cells[ry*P.w+x]||'';if(last&&last.k===k)last.n++;else{last={k,n:1};runs.push(last)}}
- const sm=symMap(P);$('#rowG').innerHTML=runs.some(r=>r.k)?runs.map(r=>r.k&&COL[r.k]?`<span class="run"><span class="bead" style="--c:${COL[r.k].hex}"></span><b>${r.n}×</b> ${esc(COL[r.k].code)} <span class="muted">${esc(nm(COL[r.k]))} [${esc(sm[r.k])}]</span></span>`:`<span class="run" style="padding-left:12px"><b>${r.n}×</b> <span class="muted">${esc(t('empty'))}</span></span>`).join(''):`<span class="muted">${esc(t('rowEmpty'))}</span>`;
+ const runs=[];let last=null;for(let x=b.x0;x<b.x1;x++){const k=P.cells[ry*P.w+x]||'',d=P.done[ry*P.w+x]?1:0;if(last&&last.k===k){last.n++;last.d+=d}else{last={k,n:1,d,x};runs.push(last)}}
+ const sm=symMap(P);$('#rowG').innerHTML=runs.some(r=>r.k)?runs.map(r=>r.k&&COL[r.k]?`<button class="run${r.d===r.n?' ok':''}" data-rx="${r.x}" data-rn="${r.n}"><span class="bead" style="--c:${COL[r.k].hex}"></span><b>${r.n}×</b> ${esc(COL[r.k].code)} <span class="muted">${esc(nm(COL[r.k]))} [${esc(sm[r.k])}]</span></button>`:`<span class="run" style="padding-left:12px"><b>${r.n}×</b> <span class="muted">${esc(t('empty'))}</span></span>`).join(''):`<span class="muted">${esc(t('rowEmpty'))}</span>`;
  const per={};P.cells.forEach((k,i)=>{if(!k)return;const o=per[k]||(per[k]={n:0,d:0});o.n++;if(P.done[i])o.d++});
- $('#bCols').innerHTML=Object.entries(per).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>{const o=COL[k];return o?`<button class="prog${bFocus===k?' on':''}" data-bf="${k}"><span class="bead" style="--c:${o.hex}"></span><span>${esc(o.code)} ${esc(nm(o))} [${esc(sm[k])}]<span class="bar" style="display:block;margin-top:4px"><i style="width:${v.d/v.n*100}%"></i></span></span><span class="num">${v.d}/${v.n}</span></button>`:''}).join('')}
+ $('#bCols').innerHTML=Object.entries(per).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>{const o=COL[k];return o?`<div class="pr"><button class="prog${bFocus===k?' on':''}" data-bf="${k}"><span class="bead" style="--c:${o.hex}"></span><span>${esc(o.code)} ${esc(nm(o))} [${esc(sm[k])}]<span class="bar" style="display:block;margin-top:4px"><i style="width:${v.d/v.n*100}%"></i></span></span><span class="num">${v.d}/${v.n}</span></button><button class="btn sm" data-bt="${k}" title="${esc(t('tickCol'))}" aria-label="${esc(t('tickCol'))}">✓</button></div>`:''}).join('');
+ $('#bmTick').classList.toggle('on',bMode==='tick');$('#bmMove').classList.toggle('on',bMode==='move');$('#bstage').classList.toggle('pan',bMode==='move');$('#bUndo').disabled=!bUndo.length;
+ if(tot&&dn===tot&&!P.fin){P.fin=1;toast('🎉 100%')}else if(dn<tot)P.fin=0}
 $('#bBoard').onchange=e=>{P.bsel=+e.target.value;P.row=0;touch();renderBuild()};
 $('#bSym').onchange=renderBuild;$('#bzi').onclick=()=>{bz=clamp(bz+2,4,48);LS.set('bz',bz);renderBuild()};$('#bzo').onclick=()=>{bz=clamp(bz-2,4,48);LS.set('bz',bz);renderBuild()};$('#bfit').onclick=()=>{bz=fitZoom($('#bstage'),P);LS.set('bz',bz);renderBuild()};
 $('#rPrev').onclick=()=>{P.row--;touch();renderBuild()};$('#rNext').onclick=()=>{P.row++;touch();renderBuild()};
-$('#rDone').onclick=()=>{const b=boardInfo(),ry=b.y0+P.row;for(let x=b.x0;x<b.x1;x++){const i=ry*P.w+x;if(P.cells[i])P.done[i]=1}if(P.row<b.y1-b.y0-1)P.row++;touch();renderBuild()};
-$('#bCols').onclick=e=>{const b=e.target.closest('[data-bf]');if(!b)return;bFocus=bFocus===b.dataset.bf?null:b.dataset.bf;renderBuild()};
+$('#rDone').onclick=()=>{pushB();const b=boardInfo(),ry=b.y0+P.row;for(let x=b.x0;x<b.x1;x++){const i=ry*P.w+x;if(P.cells[i])P.done[i]=1}if(P.row<b.y1-b.y0-1)P.row++;touch();renderBuild()};
+$('#bCols').onclick=e=>{const tk=e.target.closest('[data-bt]');if(tk){pushB();const k=tk.dataset.bt,bi=boardInfo();let all=true;const idx=[];for(let y=bi.y0;y<bi.y1;y++)for(let x=bi.x0;x<bi.x1;x++){const i=y*P.w+x;if(P.cells[i]===k){idx.push(i);if(!P.done[i])all=false}}for(const i of idx)P.done[i]=all?0:1;touch();renderBuild();return}const b=e.target.closest('[data-bf]');if(!b)return;bFocus=bFocus===b.dataset.bf?null:b.dataset.bf;renderBuild()};
 $('#bAll').onclick=()=>{bFocus=null;renderBuild()};
-$('#bReset').onclick=async()=>{if(!await modal(`<p>${esc(t('resetProg'))}?</p>`))return;P.done.fill(0);P.row=0;touch();renderBuild()};
-bcv.addEventListener('pointerdown',e=>{const p=cellAt(e,bcv,bz);if(!p)return;const i=p.y*P.w+p.x;if(!P.cells[i])return;e.preventDefault();bcv.setPointerCapture(e.pointerId);bDrag=P.done[i]?0:1;P.done[i]=bDrag;renderBuild()});
+$('#bReset').onclick=async()=>{if(!await modal(`<p>${esc(t('resetProg'))}?</p>`))return;pushB();P.done.fill(0);P.row=0;touch();renderBuild()};
+bcv.addEventListener('pointerdown',e=>{if(bMode==='move')return;const p=cellAt(e,bcv,bz);if(!p)return;const i=p.y*P.w+p.x;if(!P.cells[i])return;e.preventDefault();bcv.setPointerCapture(e.pointerId);pushB();bDrag=P.done[i]?0:1;P.done[i]=bDrag;const b=boardInfo();if(p.y>=b.y0&&p.y<b.y1&&p.x>=b.x0&&p.x<b.x1)P.row=p.y-b.y0;renderBuild()});
+$('#bmTick').onclick=()=>{bMode='tick';LS.set('bmode',bMode);renderBuild()};$('#bmMove').onclick=()=>{bMode='move';LS.set('bmode',bMode);renderBuild()};
+$('#bUndo').onclick=()=>{const s=bUndo.pop();if(!s)return;P.done=s.d;P.row=s.r;touch();renderBuild()};
+$('#rowG').onclick=e=>{const c=e.target.closest('[data-rx]');if(!c)return;pushB();const b=boardInfo(),ry=b.y0+P.row,x0=+c.dataset.rx,n=+c.dataset.rn;let all=true;for(let x=x0;x<x0+n;x++)if(!P.done[ry*P.w+x])all=false;for(let x=x0;x<x0+n;x++)P.done[ry*P.w+x]=all?0:1;touch();renderBuild()};
 bcv.addEventListener('pointermove',e=>{if(bDrag===null)return;const p=cellAt(e,bcv,bz);if(!p)return;const i=p.y*P.w+p.x;if(P.cells[i]&&P.done[i]!==bDrag){P.done[i]=bDrag;renderBuild()}});
 const bEnd=()=>{if(bDrag!==null){bDrag=null;touch()}};bcv.addEventListener('pointerup',bEnd);bcv.addEventListener('pointercancel',bEnd);
 
