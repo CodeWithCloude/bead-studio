@@ -475,10 +475,14 @@ const byColour=l=>l.slice().sort((a,b)=>FAM.indexOf(fam(a))-FAM.indexOf(fam(b))|
 /* storage boxes: S.boxes[brand] = colour keys in the order the boxes stand on the shelf */
 function boxNo(k){const o=COL[k],a=o&&S.boxes&&S.boxes[o.brand];const i=a?a.indexOf(k):-1;return i+1}
 /* every colour in a pattern always gets a box: first time from stock (sorted by colour), then new colours go at the end */
-const boxBase=b=>{const own=BR[b].filter(o=>(S.inv[o.k]||0)>0);return byColour(own.length?own:BR[b])};
+/* boxes follow the code order of the Chinese box: A1, A2 … B1 … H23, M1 … ZG8 */
+const codeKey=o=>{const m=/^([A-Za-z]*)(\d*)/.exec(o.code.replace(/^P(?=\d)/,o.brand==='perler'?'':'P'))||[];return[m[1]||'',+m[2]||0]};
+const byCode=l=>l.slice().sort((a,b)=>{const x=codeKey(a),y=codeKey(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]});
+const boxBase=b=>{const own=BR[b].filter(o=>(S.inv[o.k]||0)>0);return byCode(own.length?own:BR[b])};
+function migrateBoxes(){if(S.boxSort!=='code'){S.boxes={};S.boxSort='code';touchSet()}}
 function ensureBoxes(p){const b=p.brand;let a=S.boxes[b]||[],ch=false;
  if(!a.length){a=boxBase(b).map(o=>o.k);ch=a.length>0}
- const miss=byColour([...new Set(p.cells)].map(k=>COL[k]).filter(o=>o&&o.brand===b&&!a.includes(o.k)));
+ const miss=byCode([...new Set(p.cells)].map(k=>COL[k]).filter(o=>o&&o.brand===b&&!a.includes(o.k)));
  if(miss.length){a=a.concat(miss.map(o=>o.k));ch=true}if(ch){S.boxes[b]=a;touchSet()}}
 const boxPos=n=>{const sl=Math.max(1,S.slots|0||1);return sl===1?{b:n,c:0}:{b:Math.ceil(n/sl),c:(n-1)%sl+1}};
 const boxTxt=n=>{const q=boxPos(n);return q.c?t('boxSlot',{b:q.b,c:q.c}):t('boxN',{n})};
@@ -510,7 +514,7 @@ function touch(){P.updated=Date.now();dirty.add(P.id);queueSave()}
 function queueSave(){clearTimeout(saveT);saveT=setTimeout(flush,700)}
 function flush(){LS.set('projects',S.projects);savePrefs();if(!DB)return;
  for(const id of dirty){const p=S.projects[id];if(p)chainWrite(id,()=>DB.collection('data/users/'+UIDv).doc('proj_'+id).set({j:JSON.stringify(p),u:p.updated}))}
- dirty.clear();if(setDirty){setDirty=false;const v={inv:S.inv,custom:S.custom,shop:S.shop,lowAt:S.lowAt,boxes:S.boxes,slots:S.slots,u:S.setUpd};chainWrite('settings',()=>DB.collection('data/users/'+UIDv).doc('settings').set({j:JSON.stringify(v)}))}}
+ dirty.clear();if(setDirty){setDirty=false;const v={inv:S.inv,custom:S.custom,shop:S.shop,lowAt:S.lowAt,boxes:S.boxes,slots:S.slots,boxSort:S.boxSort,u:S.setUpd};chainWrite('settings',()=>DB.collection('data/users/'+UIDv).doc('settings').set({j:JSON.stringify(v)}))}}
 function touchSet(){S.setUpd=Date.now();setDirty=true;queueSave()}
 function remoteDel(id){if(DB)chainWrite(id,()=>DB.collection('data/users/'+UIDv).doc('proj_'+id).delete())}
 function setSync(on){$('#sync').textContent=on?'● '+t('syncOn'):t('syncLocal')}
@@ -518,7 +522,7 @@ async function connect(){try{const c=window.claude;if(!c||!c.use)return;const [d
  const snap=await Promise.race([db.collection('data/users/'+id).get(),new Promise((_,r)=>setTimeout(()=>r('t'),10000))]);DB=db;UIDv=id;
  let changed=false;const seen=new Set();
  for(const d of snap.docs){const v=d.data();if(!v||typeof v.j!=='string')continue;let o;try{o=JSON.parse(v.j)}catch(e){continue}
-  if(d.id==='settings'){if((o.u||0)>(S.setUpd||0)){Object.assign(S,{inv:o.inv||{},custom:o.custom||[],shop:o.shop||S.shop,lowAt:o.lowAt??S.lowAt,boxes:o.boxes||S.boxes||{},slots:o.slots||S.slots||24,setUpd:o.u});rebuildCustom();changed=true}else setDirty=true;continue}
+  if(d.id==='settings'){if((o.u||0)>(S.setUpd||0)){Object.assign(S,{inv:o.inv||{},custom:o.custom||[],shop:o.shop||S.shop,lowAt:o.lowAt??S.lowAt,boxes:o.boxes||S.boxes||{},slots:o.slots||S.slots||24,boxSort:o.boxSort,setUpd:o.u});rebuildCustom();migrateBoxes();changed=true}else setDirty=true;continue}
   if(!o.id||!Array.isArray(o.cells))continue;seen.add(o.id);const l=S.projects[o.id];
   if(!l||(o.updated||0)>(l.updated||0)){S.projects[o.id]=o;changed=true}else if((l.updated||0)>(o.updated||0))dirty.add(o.id)}
  for(const id in S.projects)if(!seen.has(id)&&!S.projects[id].sample)dirty.add(id);
@@ -775,7 +779,7 @@ function renderBoxes(b,owned){const a=(S.boxes[b]||[]).filter(k=>COL[k]),miss=ow
 $('#boxGo').onclick=async()=>{const b=$('#invBrand').value||P.brand,base=boxBase(b);
  if((S.boxes[b]||[]).length&&!await modal(`<p>${esc(t('boxQ'))}</p>`))return;S.boxes[b]=base.map(o=>o.k);touchSet();renderInv();toast(t('boxDone',{n:base.length}))};
 $('#slots').onchange=e=>{S.slots=Math.max(1,Math.round(+e.target.value||1));touchSet();renderInv()};
-$('#boxAdd').onclick=()=>{const b=$('#invBrand').value||P.brand,a=S.boxes[b]||[];S.boxes[b]=a.concat(byColour(BR[b].filter(o=>(S.inv[o.k]||0)>0&&!a.includes(o.k))).map(o=>o.k));touchSet();renderInv()};
+$('#boxAdd').onclick=()=>{const b=$('#invBrand').value||P.brand,a=S.boxes[b]||[];S.boxes[b]=a.concat(byCode(BR[b].filter(o=>(S.inv[o.k]||0)>0&&!a.includes(o.k))).map(o=>o.k));touchSet();renderInv()};
 $('#invBrand').onchange=renderInv;$('#invQ').oninput=renderInv;$('#invOwned').onchange=renderInv;$('#lowAt').onchange=e=>{S.lowAt=Math.max(0,+e.target.value||0);touchSet();renderInv()};
 $('#itab').addEventListener('change',e=>{const k=e.target.dataset.inv;if(!k)return;S.inv[k]=Math.max(0,Math.round(+e.target.value||0));touchSet();renderInv()});
 $('#itab').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;S.inv[b.dataset.q]=(S.inv[b.dataset.q]||0)+ +b.dataset.n;touchSet();renderInv()});
@@ -828,7 +832,7 @@ window.addEventListener('beforeunload',flush);document.addEventListener('visibil
 const themeMo=new MutationObserver(()=>renderTab());themeMo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>renderTab());
 window.addEventListener('load',()=>renderTab());if(document.fonts)document.fonts.ready.then(()=>renderTab());
-openProj(S.cur);
+migrateBoxes();openProj(S.cur);
 if(S.zoom===18&&P.sample)setZoom(fitZoom($('#stage'),P));
 setSync(false);connect();
 }
