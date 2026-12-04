@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bead Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a cheerful, precise craft workbench — playful colour, exact numbers.
+   IDEA: the pegboard itself; every view is a board you place beads on.
+   PICTURE: the live bead canvas, round beads with holes, board seams in teal.
+   COLOUR and TYPE: pegboard teal band, white ground, coral accent; Mitr + Sarabun (Thai + Latin).
+   LAYOUT: tools | board | palette on desktop; board first, controls below on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161b);--ink:light-dark(#1b1d24,#eef0f4);--mute:light-dark(#5f6574,#9aa1b1);--line:light-dark(#e1e4ea,#2c3039);--panel:light-dark(#f4f6f8,#1c1f26);--teal:light-dark(#0b8f8b,#25b8b2);--teal2:light-dark(#e3f5f4,#123332);--coral:#ff5a5f;--peg:light-dark(#eceff2,#20232a);--pegdot:light-dark(#d3d8de,#30343d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mitr,Sarabun,sans-serif;font-weight:500;line-height:1.15;margin:0 0 .4em}
+h2{font-size:24px}h3{font-size:18px}
+.top{background:var(--teal);color:#fff;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px max(2vw,14px)}
+.top h1{font-size:22px;margin:0;display:flex;gap:10px;align-items:center}
+.logo{display:inline-grid;grid-template-columns:repeat(3,9px);gap:2px}.logo i{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2.5px rgba(0,0,0,.18)}
+.logo i:nth-child(2){background:#ffd23f}.logo i:nth-child(4){background:var(--coral)}.logo i:nth-child(6){background:#7bd3ff}.logo i:nth-child(8){background:#ffd23f}
+.top .sp{flex:1}
+.top select,.top input{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.top select option{color:#111}
+.sync{font-size:13px;opacity:.9}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px max(2vw,14px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.tabs button{flex:none;border:0;background:none;color:var(--mute);font:500 15px Mitr,Sarabun,sans-serif;padding:0 14px;min-height:42px;border-radius:21px;cursor:pointer}
+.tabs button.on{background:var(--teal2);color:var(--teal)}
+.view{display:none;padding:14px max(2vw,14px) 40px}.view.on{display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center;white-space:nowrap}
+.btn:hover{border-color:var(--teal)}.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}.btn.warn{color:var(--coral)}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input[type=text],input[type=number],select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+textarea{padding:10px;width:100%;min-height:120px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);vertical-align:middle}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}label.f>span{display:flex;justify-content:space-between}
+label.c{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--mute);font-size:14px}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+/* design */
+.design{display:grid;grid-template-columns:56px minmax(0,1fr) 300px;gap:12px;height:calc(100vh - 140px);min-height:520px}
+.tools{display:flex;flex-direction:column;gap:6px}
+.tool{width:52px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.tool.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tool svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sep{height:1px;background:var(--line);margin:4px 0}
+.mid{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+.stage{overflow:auto;border-radius:14px;background:var(--peg) radial-gradient(var(--pegdot) 1.5px,transparent 2px) 0 0/14px 14px;position:relative}
+.stage canvas{display:block;margin:20px;touch-action:none;box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:4px;cursor:crosshair}
+.stage.pan canvas{touch-action:auto;cursor:grab}
+.status{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute)}
+.status b{color:var(--ink);font-weight:600}
+.side{overflow:auto;display:flex;flex-direction:column;gap:12px}
+.cur{display:flex;gap:12px;align-items:center}
+.bead{--c:#ccc;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--bg) 0 27%,transparent 29%),radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 45%),var(--c);box-shadow:inset 0 -2px 3px rgba(0,0,0,.25);flex:none;border:0;padding:0;cursor:pointer}
+.bead.big{width:52px;height:52px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}
+.pal .bead{width:38px;height:38px;justify-self:center;position:relative}
+.pal .bead.sel{outline:3px solid var(--ink);outline-offset:2px}
+.pal .bead.out::after{content:"";position:absolute;right:-2px;top:-2px;width:10px;height:10px;border-radius:50%;background:var(--coral);border:2px solid var(--bg)}
+.used{display:grid;gap:4px}
+.used div{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px}
+.used .bead{width:24px;height:24px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.num,th.num{text-align:right}
+td .bead{width:26px;height:26px}
+td input[type=number]{width:96px;min-height:38px}
+tr.short td{background:color-mix(in srgb,var(--coral) 10%,transparent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border-radius:14px;padding:12px 14px}.kpi b{display:block;font:500 clamp(22px,3vw,30px) Mitr,sans-serif}.kpi span{font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer}
+.drop.over{border-color:var(--teal);background:var(--teal2)}
+.prev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.prev .stage{min-height:260px;max-height:70vh}
+.prev img{max-width:100%;display:block;margin:auto;border-radius:8px}
+.rowguide{font-size:18px;display:flex;flex-wrap:wrap;gap:8px}
+.run{display:inline-flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:4px 12px 4px 4px}
+.run .bead{width:26px;height:26px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.prog{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;padding:4px;border-radius:8px;cursor:pointer;border:0;background:none;text-align:left;width:100%}
+.prog.on{background:var(--teal2)}.prog .bead{width:26px;height:26px}
+.projs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.pcard{background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:8px}
+.pcard canvas{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--peg);border-radius:8px}
+.pcard.cur{outline:3px solid var(--teal)}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:12px}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:500 16px Mitr,sans-serif}
+.timer{font:500 clamp(48px,8vw,72px) Mitr,sans-serif;font-variant-numeric:tabular-nums;text-align:center}
+.melt{display:flex;gap:18px;flex-wrap:wrap}.melt div{text-align:center;font-size:14px}
+[data-lang]{display:none}html[lang=en] [data-lang=en],html[lang=th] [data-lang=th]{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);border-radius:16px;padding:18px;width:min(520px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px}
+.mbox img{max-width:100%}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+pre,.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:960px){.design{grid-template-columns:minmax(0,1fr);height:auto}.tools{flex-direction:row;flex-wrap:wrap;order:2}.design .mid{order:1}.stage{height:62vh}.side{order:3;overflow:visible}.two{grid-template-columns:minmax(0,1fr)}.sep{width:1px;height:auto;margin:0 4px}}
+@media(max-width:600px){.prev{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.top h1{font-size:19px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <h1><span class="logo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-i="app">Bead Studio</span></h1>
+  <select id="projSel" aria-label="Project"></select>
+  <span class="sp"></span>
+  <span class="sync" id="sync"></span>
+  <select id="lang" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option></select>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-v="design" data-i="tDesign">Design</button>
+  <button data-v="image" data-i="tImage">Photo → pattern</button>
+  <button data-v="build" data-i="tBuild">Build mode</button>
+  <button data-v="count" data-i="tCount">Count &amp; shop</button>
+  <button data-v="inv" data-i="tInv">My stock</button>
+  <button data-v="iron" data-i="tIron">Ironing guide</button>
+  <button data-v="proj" data-i="tProj">Projects</button>
+</nav>
+
+<!-- DESIGN -->
+<section class="view" id="v-design">
+ <div class="design">
+  <div class="tools" id="tools"></div>
+  <div class="mid">
+   <div class="row">
+    <button class="btn sm" id="undo" data-i="undo">Undo</button>
+    <button class="btn sm" id="redo" data-i="redo">Redo</button>
+    <label class="c"><input type="checkbox" id="mx"><span data-i="mirrorX">Mirror ↔</span></label>
+    <label class="c"><input type="checkbox" id="my"><span data-i="mirrorY">Mirror ↕</span></label>
+    <label class="c"><input type="checkbox" id="gridT" checked><span data-i="grid">Grid</span></label>
+    <label class="c"><input type="checkbox" id="symT"><span data-i="symbols">Symbols</span></label>
+    <select id="look" aria-label="Look"><option value="bead" data-i="lookBead">Beads</option><option value="flat" data-i="lookFlat">Ironed</option></select>
+    <span class="row" style="gap:4px"><button class="btn sm" id="zo" aria-label="Zoom out">−</button><input type="range" id="zoom" min="4" max="48" style="width:110px" aria-label="Zoom"><button class="btn sm" id="zi" aria-label="Zoom in">+</button><button class="btn sm" id="fit" data-i="fit">Fit</button></span>
+   </div>
+   <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+   <div class="status" id="status"></div>
+  </div>
+  <aside class="side">
+   <div class="card cur"><span class="bead big" id="curB"></span><div><b id="curN"></b><div class="muted" id="curC"></div></div></div>
+   <div class="card">
+    <div class="row" style="margin-bottom:8px"><select id="brand" aria-label="Brand"></select><input type="text" id="palQ" style="flex:1;width:90px" data-ph="search"></div>
+    <div class="pal" id="pal"></div>
+    <p class="muted" data-i="approx" style="margin:.6em 0 0">Colours on screen are close approximations of the real beads.</p>
+   </div>
+   <div class="card"><h3 data-i="usedTitle">Colours in this pattern</h3><div class="used" id="used"></div></div>
+   <div class="card"><h3 data-i="edit">Edit pattern</h3>
+    <div class="row">
+     <button class="btn sm" data-act="flipH" data-i="flipH">Flip ↔</button>
+     <button class="btn sm" data-act="flipV" data-i="flipV">Flip ↕</button>
+     <button class="btn sm" data-act="rot" data-i="rot">Rotate 90°</button>
+     <button class="btn sm" data-act="resize" data-i="resize">Resize</button>
+     <button class="btn sm" data-act="trim" data-i="trim">Trim empty</button>
+     <button class="btn sm" data-act="outline" data-i="outline">Outline</button>
+     <button class="btn sm" data-act="convert" data-i="convertBrand">Convert brand</button>
+     <button class="btn sm warn" data-act="clear" data-i="clear">Clear</button>
+     <button class="btn sm pri" data-act="export" data-i="exportPng">Export image</button>
+    </div>
+   </div>
+   <div class="card"><h3 data-i="customT">Custom colours</h3>
+    <div class="row"><input type="color" id="cHex" value="#7a5cff" style="width:52px;height:44px;border:0;background:none" aria-label="Colour"><input type="text" id="cCode" style="width:70px" data-ph="code"><input type="text" id="cName" style="flex:1;width:100px" data-ph="name"><button class="btn sm" id="cAdd" data-i="add">Add</button></div>
+    <p class="muted" data-i="customHint" style="margin:.5em 0 0">For other brands (Artkal, Ikea, no-name). Pick “Custom” in the brand list to paint with them.</p>
+   </div>
+  </aside>
+ </div>
+</section>
+
+<!-- IMAGE -->
+<section class="view" id="v-image">
+ <div class="two">
+  <div>
+   <label class="drop" id="drop"><input type="file" id="imgIn" accept="image/*" hidden><b data-i="dropT">Drop a picture here or tap to choose one</b><div class="muted" data-i="dropS">PNG with a transparent background works best for characters and logos.</div></label>
+   <div class="prev" style="margin-top:12px">
+    <div class="card"><h3 data-i="original">Original</h3><div id="origBox" class="muted" data-i="noImg">No picture yet.</div></div>
+    <div class="card"><h3 data-i="result">Bead result</h3><div class="stage" style="height:auto"><canvas id="icv"></canvas></div><div class="muted" id="istat"></div></div>
+   </div>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+   <label class="f"><span><span data-i="widthB">Width (beads)</span><b id="iwV"></b></span><input type="range" id="iw" min="8" max="200" value="29"></label>
+   <div class="row"><button class="btn sm" data-w="29">29 · 1</button><button class="btn sm" data-w="58">58 · 2×</button><button class="btn sm" data-w="87">87 · 3×</button><button class="btn sm" data-w="116">116 · 4×</button></div>
+   <label class="f"><span data-i="brandL">Bead brand</span><select id="ibrand"></select></label>
+   <label class="f"><span><span data-i="maxC">Max colours</span><b id="imcV"></b></span><input type="range" id="imc" min="2" max="60" value="16"></label>
+   <label class="f"><span data-i="dither">Dithering</span><select id="idith"><option value="0" data-i="dNone">None (clean, best for pixel art)</option><option value="1" data-i="dFS">Floyd–Steinberg (smoother photos)</option><option value="2" data-i="dHalf">Light (half strength)</option></select></label>
+   <label class="c"><input type="checkbox" id="istock"><span data-i="onlyStock">Only colours I have in stock</span></label>
+   <label class="c"><input type="checkbox" id="ibg"><span data-i="rmBg">Remove background (corner colour)</span></label>
+   <label class="f"><span><span data-i="tol">Background tolerance</span><b id="itolV"></b></span><input type="range" id="itol" min="2" max="40" value="10"></label>
+   <label class="f"><span><span data-i="bright">Brightness</span><b id="ibrV"></b></span><input type="range" id="ibr" min="-60" max="60" value="0"></label>
+   <label class="f"><span><span data-i="contrast">Contrast</span><b id="icoV"></b></span><input type="range" id="ico" min="-60" max="60" value="0"></label>
+   <label class="f"><span><span data-i="sat">Saturation</span><b id="isaV"></b></span><input type="range" id="isa" min="-100" max="100" value="0"></label>
+   <label class="f"><span data-i="pname">Project name</span><input type="text" id="iname"></label>
+   <button class="btn pri" id="imake" data-i="makeProj">Create project from this</button>
+  </div>
+ </div>
+</section>
+
+<!-- BUILD -->
+<section class="view" id="v-build">
+ <div class="two">
+  <div class="mid" style="grid-template-rows:auto minmax(0,1fr)">
+   <div class="row"><label class="f" style="min-width:150px"><span data-i="board">Board</span><select id="bBoard"></select></label>
+    <span class="row" style="gap:4px;align-self:end"><button class="btn sm" id="bzo" aria-label="Zoom out">−</button><button class="btn sm" id="bzi" aria-label="Zoom in">+</button><button class="btn sm" id="bfit" data-i="fit">Fit</button></span>
+    <label class="c" style="align-self:end"><input type="checkbox" id="bSym" checked><span data-i="symbols">Symbols</span></label></div>
+   <div class="stage" id="bstage" style="height:68vh"><canvas id="bcv"></canvas></div>
+  </div>
+  <div style="display:grid;gap:12px">
+   <div class="card"><h3 data-i="progress">Progress</h3><div class="bar"><i id="bBar"></i></div><div class="muted" id="bProg" style="margin-top:6px"></div>
+    <p class="muted" data-i="buildHint">Tap beads on the board to tick them off. Drag to tick many.</p></div>
+   <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0" id="rowT"></h3><span class="row" style="gap:4px"><button class="btn sm" id="rPrev">↑</button><button class="btn sm" id="rNext">↓</button></span></div>
+    <div class="rowguide" id="rowG" style="margin:10px 0"></div>
+    <button class="btn sm pri" id="rDone" data-i="rowDone">Mark row done, next row</button></div>
+   <div class="card"><h3 data-i="byColour">By colour (tap to highlight)</h3><div id="bCols"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="bAll" data-i="showAll">Show all colours</button><button class="btn sm warn" id="bReset" data-i="resetProg">Reset progress</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- COUNT -->
+<section class="view" id="v-count">
+ <div class="kpis" id="kpis"></div>
+ <div class="two">
+  <div class="card scroll"><table class="stack"><thead><tr><th></th><th data-i="code">Code</th><th data-i="colour">Colour</th><th class="num" data-i="need">Need</th><th class="num">%</th><th class="num" data-i="have">Have</th><th class="num" data-i="short">Short</th><th class="num" data-i="packs">Packs</th></tr></thead><tbody id="ctab"></tbody></table></div>
+  <div class="card" style="display:grid;gap:12px">
+   <h3 data-i="shopSet">Shopping settings</h3>
+   <label class="f"><span data-i="beadType">Bead size</span><select id="beadT"><option value="mini">Mini ≈2.5 mm</option><option value="midi">Midi ≈5 mm</option><option value="maxi">Maxi ≈10 mm</option></select></label>
+   <label class="f"><span data-i="spare">Spare beads (%)</span><input type="number" id="spare" min="0" max="100"></label>
+   <label class="f"><span data-i="packSize">Beads per pack</span><input type="number" id="packSize" min="1"></label>
+   <label class="f"><span data-i="packPrice">Price per pack (฿)</span><input type="number" id="packPrice" min="0" step="0.5"></label>
+   <label class="f"><span data-i="speed">Your speed (beads / minute)</span><input type="number" id="speed" min="1"></label>
+   <button class="btn" id="copyList" data-i="copyList">Copy shopping list</button>
+   <button class="btn" id="deduct" data-i="deduct">Finished: take beads out of my stock</button>
+  </div>
+ </div>
+</section>
+
+<!-- INVENTORY -->
+<section class="view" id="v-inv">
+ <div class="row" style="margin-bottom:12px">
+  <select id="invBrand" aria-label="Brand"></select>
+  <input type="text" id="invQ" data-ph="search">
+  <label class="c"><input type="checkbox" id="invOwned"><span data-i="onlyOwned">Only colours I own</span></label>
+  <label class="f" style="flex-direction:row"><span data-i="lowAt">Low when under</span><input type="number" id="lowAt" style="width:90px"></label>
+ </div>
+ <div class="kpis" id="invK"></div>
+ <div class="card scroll"><table class="stack"><thead><tr><th></th><th data-i="code">Code</th><th data-i="colour">Colour</th><th class="num" data-i="have">Have</th><th class="num" data-i="quick">Quick add</th><th class="num" data-i="inProj">This project</th></tr></thead><tbody id="itab"></tbody></table></div>
+</section>
+
+<!-- IRON -->
+<section class="view" id="v-iron">
+ <div class="two">
+  <div>
+   <div data-lang="en">
+    <h2>Ironing step by step</h2>
+    <ol class="steps">
+     <li><div><b>Set up.</b> Iron on medium (wool / 2 dots), steam OFF and the water tank empty. Work on a heat-safe flat surface. Children need an adult for this part.</div></li>
+     <li><div><b>Cover.</b> Lay ironing paper (or baking paper) flat over the whole pegboard. Never let the iron touch beads directly.</div></li>
+     <li><div><b>Iron the top.</b> Small circles with light pressure for about 10–20 seconds for a midi board. Keep the iron moving so no spot overheats.</div></li>
+     <li><div><b>Check.</b> Lift a corner of the paper. The holes should have shrunk but still be open (medium fuse). Continue a few seconds at a time if not.</div></li>
+     <li><div><b>Cool flat.</b> While still warm, put a heavy book on top (paper still on) for a minute or two. This prevents warping.</div></li>
+     <li><div><b>Flip and iron the back.</b> Peel the piece off the board, turn it over, cover again and iron the back a little less than the front.</div></li>
+     <li><div><b>Press again.</b> Cool under the book once more. Done — the piece is now flat and strong.</div></li>
+    </ol>
+    <h3 style="margin-top:20px">Fuse levels</h3>
+    <div class="melt" id="meltEn"></div>
+    <h3 style="margin-top:20px">By bead size</h3>
+    <ul>
+     <li><b>Mini (≈2.5 mm):</b> lower heat and shorter passes; they melt fast. Always use the paper; iron the board only from the top first.</li>
+     <li><b>Midi (≈5 mm):</b> medium heat, 10–20 s per side for one board.</li>
+     <li><b>Maxi (≈10 mm):</b> higher heat and longer, about 30–40 s, check often.</li>
+    </ul>
+    <h3>Fixes</h3>
+    <ul>
+     <li><b>Piece curls up:</b> iron it warm again, then press under a heavy book until fully cold.</li>
+     <li><b>Beads fall out:</b> under-fused; iron a little longer on the weak side.</li>
+     <li><b>Paper sticks / shiny surface:</b> too hot; lower the heat and move faster.</li>
+     <li><b>Big pieces over several boards:</b> clip boards together and iron in sections, overlapping the edges.</li>
+     <li><b>Moving a board before ironing:</b> lay masking tape over the beads, press, lift the tape with beads on it, iron the back through paper, remove tape, then iron the front.</li>
+    </ul>
+   </div>
+   <div data-lang="th">
+    <h2>วิธีรีดทีละขั้น</h2>
+    <ol class="steps">
+     <li><div><b>เตรียม</b> ตั้งเตารีดไฟกลาง (ระดับขนสัตว์ / 2 จุด) ปิดไอน้ำและเทน้ำออกให้หมด วางบนพื้นเรียบทนความร้อน ถ้าเป็นเด็กให้ผู้ใหญ่ทำขั้นนี้</div></li>
+     <li><div><b>ปิดกระดาษ</b> วางกระดาษรีด (หรือกระดาษไขอบขนม) ให้คลุมทั้งแผ่นเพ็ก อย่าให้เตาโดนเม็ดตรงๆ</div></li>
+     <li><div><b>รีดด้านบน</b> วนเป็นวงเล็กๆ กดเบาๆ ประมาณ 10–20 วินาทีสำหรับเม็ด midi หนึ่งแผ่น ขยับเตาตลอดอย่าค้างจุดเดียว</div></li>
+     <li><div><b>เช็ก</b> เปิดมุมกระดาษดู รูเม็ดควรเล็กลงแต่ยังไม่ปิด (ละลายระดับกลาง) ถ้ายังไม่ถึงให้รีดต่อทีละไม่กี่วินาที</div></li>
+     <li><div><b>ทับให้เย็น</b> ตอนยังอุ่นให้วางหนังสือหนักๆ ทับ (ยังปิดกระดาษอยู่) 1–2 นาที กันงานโก่ง</div></li>
+     <li><div><b>พลิกรีดด้านหลัง</b> แกะงานออกจากแผ่นเพ็ก พลิกกลับ ปิดกระดาษแล้วรีดด้านหลังให้น้อยกว่าด้านหน้านิดหน่อย</div></li>
+     <li><div><b>ทับอีกรอบ</b> วางหนังสือทับจนเย็นสนิท เสร็จแล้ว งานจะเรียบและแข็งแรง</div></li>
+    </ol>
+    <h3 style="margin-top:20px">ระดับการละลาย</h3>
+    <div class="melt" id="meltTh"></div>
+    <h3 style="margin-top:20px">ตามขนาดเม็ด</h3>
+    <ul>
+     <li><b>Mini (≈2.5 มม.):</b> ไฟอ่อนลง รีดสั้นๆ ละลายเร็วมาก ใช้กระดาษเสมอ และรีดด้านบนก่อนทั้งที่ยังอยู่บนแผ่น</li>
+     <li><b>Midi (≈5 มม.):</b> ไฟกลาง ด้านละ 10–20 วินาทีต่อหนึ่งแผ่น</li>
+     <li><b>Maxi (≈10 มม.):</b> ไฟแรงขึ้นและนานขึ้น ประมาณ 30–40 วินาที เปิดเช็กบ่อยๆ</li>
+    </ul>
+    <h3>แก้ปัญหา</h3>
+    <ul>
+     <li><b>งานโก่งงอ:</b> รีดให้อุ่นอีกครั้ง แล้วทับหนังสือหนักๆ จนเย็นสนิท</li>
+     <li><b>เม็ดหลุด:</b> ละลายไม่พอ รีดด้านที่อ่อนเพิ่มอีกนิด</li>
+     <li><b>กระดาษติด / ผิวมันเยิ้ม:</b> ร้อนเกินไป ลดไฟและขยับเตาเร็วขึ้น</li>
+     <li><b>งานใหญ่หลายแผ่น:</b> ต่อแผ่นเพ็กเข้าด้วยกันแล้วรีดทีละส่วน ให้คาบเกี่ยวรอยต่อ</li>
+     <li><b>ต้องย้ายงานก่อนรีด:</b> แปะเทปกาวกระดาษทับเม็ด กดให้แน่น ยกเทปพร้อมเม็ดออก รีดด้านหลังผ่านกระดาษ ลอกเทป แล้วรีดด้านหน้า</li>
+    </ul>
+   </div>
+  </div>
+  <div class="card" style="display:grid;gap:12px;position:sticky;top:70px">
+   <h3 data-i="timerT">Ironing timer</h3>
+   <div class="timer" id="tm">0:15</div>
+   <div class="row" style="justify-content:center"><button class="btn sm" data-t="10">10s</button><button class="btn sm" data-t="15">15s</button><button class="btn sm" data-t="20">20s</button><button class="btn sm" data-t="30">30s</button><button class="btn sm" data-t="40">40s</button><button class="btn sm" data-t="120" data-i="cool2">Cool 2 min</button></div>
+   <div class="row" style="justify-content:center"><button class="btn pri" id="tGo" data-i="start">Start</button><button class="btn" id="tStop" data-i="reset">Reset</button></div>
+   <p class="muted" data-i="timerHint">Beeps when time is up. Count starts when the iron touches the paper.</p>
+  </div>
+ </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="view" id="v-proj">
+ <div class="two">
+  <div class="projs" id="projs"></div>
+  <div style="display:grid;gap:12px">
+   <div class="card" style="display:grid;gap:10px">
+    <h3 data-i="newProj">New project</h3>
+    <label class="f"><span data-i="pname">Project name</span><input type="text" id="nName"></label>
+    <label class="f"><span data-i="preset">Board preset</span><select id="nPre"><option value="29x29">1 large square · 29×29</option><option value="58x29">2 boards wide · 58×29</option><option value="58x58">2×2 boards · 58×58</option><option value="87x87">3×3 boards · 87×87</option><option value="14x14">Small square · 14×14</option><option value="custom" data-i="custom">Custom</option></select></label>
+    <div class="row"><label class="f" style="flex:1"><span data-i="w">Width</span><input type="number" id="nW" value="29" min="1" max="300"></label><label class="f" style="flex:1"><span data-i="h">Height</span><input type="number" id="nH" value="29" min="1" max="300"></label></div>
+    <div class="row"><label class="f" style="flex:1"><span data-i="brandL">Bead brand</span><select id="nBrand"></select></label><label class="f" style="flex:1"><span data-i="boardSize">Board size</span><input type="number" id="nB" value="29" min="5" max="100"></label></div>
+    <button class="btn pri" id="nGo" data-i="create">Create</button>
+   </div>
+   <div class="card" style="display:grid;gap:10px">
+    <h3 data-i="backup">Backup &amp; move</h3>
+    <p class="muted" data-i="backupHint">Projects save automatically. Export a project as a file to keep a copy or move it to another device.</p>
+    <label class="btn"><input type="file" id="impF" accept=".json,application/json" hidden><span data-i="importF">Import project file</span></label>
+   </div>
+  </div>
+ </div>
+</section>
+
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><div id="mbody"></div><div class="row" style="justify-content:flex-end"><button class="btn" id="mcancel"></button><button class="btn pri" id="mok"></button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('bead.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('bead.'+k,JSON.stringify(v));return true}catch(e){return false}}};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>Math.round(n).toLocaleString();
+
+/* ---------- text (Thai + English) ---------- */
+const TX={
+th:{app:'สตูดิโอเม็ดบีท',tDesign:'ออกแบบ',tImage:'รูป → แพทเทิร์น',tBuild:'โหมดเรียงเม็ด',tCount:'นับเม็ด & ซื้อ',tInv:'สต็อกของฉัน',tIron:'คู่มือรีด',tProj:'โปรเจกต์',
+undo:'ย้อนกลับ',redo:'ทำซ้ำ',mirrorX:'สมมาตร ↔',mirrorY:'สมมาตร ↕',grid:'เส้นตาราง',symbols:'สัญลักษณ์',lookBead:'แบบเม็ด',lookFlat:'แบบรีดแล้ว',fit:'พอดีจอ',
+approx:'สีบนจอเป็นค่าใกล้เคียงของเม็ดจริง',usedTitle:'สีในลายนี้',edit:'แก้ไขลาย',flipH:'กลับซ้าย-ขวา',flipV:'กลับบน-ล่าง',rot:'หมุน 90°',resize:'เปลี่ยนขนาด',trim:'ตัดขอบว่าง',outline:'ใส่ขอบ',convertBrand:'แปลงยี่ห้อ',clear:'ล้างทั้งหมด',exportPng:'ส่งออกรูป',
+customT:'สีของฉันเอง',add:'เพิ่ม',customHint:'สำหรับยี่ห้ออื่น (Artkal, Ikea, ไม่มียี่ห้อ) เลือก “สีของฉัน” ในรายการยี่ห้อเพื่อใช้ระบาย',
+search:'ค้นหาสี / รหัส',code:'รหัส',name:'ชื่อสี',dropT:'ลากรูปมาวางตรงนี้ หรือแตะเพื่อเลือกรูป',dropS:'รูป PNG พื้นหลังใส เหมาะกับตัวการ์ตูนและโลโก้ที่สุด',original:'รูปต้นฉบับ',result:'ผลลัพธ์แบบเม็ด',noImg:'ยังไม่มีรูป',
+widthB:'ความกว้าง (เม็ด)',brandL:'ยี่ห้อเม็ด',maxC:'จำนวนสีสูงสุด',dither:'การเกลี่ยสี',dNone:'ไม่เกลี่ย (คมชัด เหมาะกับพิกเซลอาร์ต)',dFS:'Floyd–Steinberg (รูปถ่ายเนียนขึ้น)',dHalf:'เกลี่ยเบาๆ (ครึ่งเดียว)',
+onlyStock:'ใช้เฉพาะสีที่มีในสต็อก',rmBg:'ลบพื้นหลัง (สีที่มุมรูป)',tol:'ความไวการลบพื้นหลัง',bright:'ความสว่าง',contrast:'คอนทราสต์',sat:'ความสดของสี',pname:'ชื่อโปรเจกต์',makeProj:'สร้างโปรเจกต์จากรูปนี้',
+board:'แผ่นเพ็ก',progress:'ความคืบหน้า',buildHint:'แตะเม็ดบนแผ่นเพื่อติ๊กว่าวางแล้ว ลากเพื่อติ๊กหลายเม็ด',rowDone:'แถวนี้เสร็จ ไปแถวถัดไป',byColour:'ตามสี (แตะเพื่อไฮไลต์)',showAll:'แสดงทุกสี',resetProg:'ล้างความคืบหน้า',
+code2:'รหัส',colour:'สี',need:'ต้องใช้',have:'มีอยู่',short:'ขาด',packs:'แพ็ก',shopSet:'ตั้งค่าการซื้อ',beadType:'ขนาดเม็ด',spare:'เผื่อเม็ด (%)',packSize:'จำนวนเม็ดต่อแพ็ก',packPrice:'ราคาต่อแพ็ก (฿)',speed:'ความเร็วของคุณ (เม็ด/นาที)',copyList:'คัดลอกรายการซื้อ',deduct:'ทำเสร็จแล้ว: หักเม็ดออกจากสต็อก',
+onlyOwned:'เฉพาะสีที่ฉันมี',lowAt:'เตือนเมื่อน้อยกว่า',quick:'เติมเร็ว',inProj:'โปรเจกต์นี้',timerT:'ตัวจับเวลารีด',cool2:'ทับ 2 นาที',start:'เริ่ม',reset:'รีเซ็ต',pause:'หยุด',timerHint:'มีเสียงเตือนเมื่อหมดเวลา เริ่มนับตอนเตาแตะกระดาษ',
+newProj:'โปรเจกต์ใหม่',preset:'ขนาดแผ่น',custom:'กำหนดเอง',w:'กว้าง',h:'สูง',boardSize:'ขนาดแผ่นเพ็ก',create:'สร้าง',backup:'สำรอง & ย้ายเครื่อง',backupHint:'โปรเจกต์บันทึกอัตโนมัติ ส่งออกเป็นไฟล์เพื่อเก็บสำรองหรือย้ายไปเครื่องอื่น',importF:'นำเข้าไฟล์โปรเจกต์',
+ok:'ตกลง',cancel:'ยกเลิก',pen:'ปากกา (B)',eraser:'ยางลบ (E) · คลิกขวาก็ลบได้',fill:'เทสี (G)',pick:'ดูดสี (I)',line:'เส้นตรง (L)',rect:'สี่เหลี่ยม (R)',rectF:'สี่เหลี่ยมทึบ',ellipse:'วงรี (O)',pan:'เลื่อนแผ่น (H)',replace:'แทนทุกเม็ดด้วยสีที่เลือก',
+pos:'ตำแหน่ง',boardN:'แผ่น',beads:'เม็ด',colours:'สี',empty:'ว่าง',size:'ขนาดจริง',boards:'แผ่นเพ็ก',total:'รวม',cost:'ราคาโดยประมาณ',timeEst:'เวลาเรียงโดยประมาณ',min:'นาที',hr:'ชม.',shortAll:'สีที่ขาด',
+row:'แถว',of:'จาก',rowEmpty:'แถวนี้ไม่มีเม็ด',done:'วางแล้ว',open:'เปิด',dup:'ทำสำเนา',rename:'เปลี่ยนชื่อ',del:'ลบ',exportJ:'ส่งออกไฟล์',delQ:'ลบโปรเจกต์ “{n}” ใช่ไหม? กู้คืนไม่ได้',copyOf:'สำเนา {n}',
+saved:'บันทึกไฟล์แล้ว',copied:'คัดลอกแล้ว',syncOn:'ซิงก์บัญชีแล้ว',syncLocal:'บันทึกในเครื่องนี้',clearQ:'ล้างเม็ดทั้งหมดในลายนี้ใช่ไหม? (ย้อนกลับได้)',resizeT:'เปลี่ยนขนาดลาย',anchor:'ยึดตำแหน่ง',aTL:'มุมซ้ายบน',aC:'กึ่งกลาง',
+convQ:'แปลงทุกเม็ดเป็นสีที่ใกล้ที่สุดของยี่ห้อ:',outlineQ:'ใส่ขอบรอบลายด้วยสีที่เลือกอยู่',exportT:'ส่งออกรูปแพทเทิร์น',whole:'ทั้งลาย',cellPx:'ขนาดช่อง (px)',legend:'มีตารางสีด้านล่าง',saveHint:'กดค้างหรือคลิกขวาที่รูปเพื่อบันทึก',
+deductQ:'หักเม็ดของโปรเจกต์นี้ออกจากสต็อกใช่ไหม?',deducted:'หักสต็อกแล้ว',importBad:'ไฟล์นี้ไม่ใช่ไฟล์โปรเจกต์',imported:'นำเข้าแล้ว',created:'สร้างโปรเจกต์แล้ว',noStock:'ยังไม่ได้ใส่สต็อก ใช้ทุกสีแทน',
+ownedK:'สีที่มี',beadsK:'เม็ดทั้งหมด',lowK:'ใกล้หมด',shopTitle:'รายการซื้อเม็ดบีท',sample:'ตัวอย่าง: หัวใจ',sampleNote:'โปรเจกต์ตัวอย่าง ลบได้ในแท็บโปรเจกต์',hama:'Hama Midi',perler:'Perler',customB:'สีของฉัน',updated:'แก้ไขล่าสุด',
+fuse1:'ละลายน้อย — รูยังกว้าง เม็ดกลม',fuse2:'ละลายกลาง — รูเล็กลง แข็งแรง (แนะนำ)',fuse3:'ละลายเต็ม — รูปิด เรียบเป็นแผ่น',cm:'ซม.',palEmpty:'ยังไม่มีสีของฉัน เพิ่มได้ด้านล่าง',usedEmpty:'ยังไม่มีเม็ด เลือกสีแล้ววาดบนแผ่นได้เลย'},
+en:{app:'Bead Studio',tDesign:'Design',tImage:'Photo → pattern',tBuild:'Build mode',tCount:'Count & shop',tInv:'My stock',tIron:'Ironing guide',tProj:'Projects',
+undo:'Undo',redo:'Redo',mirrorX:'Mirror ↔',mirrorY:'Mirror ↕',grid:'Grid',symbols:'Symbols',lookBead:'Beads',lookFlat:'Ironed',fit:'Fit',
+approx:'Colours on screen are close approximations of the real beads.',usedTitle:'Colours in this pattern',edit:'Edit pattern',flipH:'Flip ↔',flipV:'Flip ↕',rot:'Rotate 90°',resize:'Resize',trim:'Trim empty',outline:'Outline',convertBrand:'Convert brand',clear:'Clear',exportPng:'Export image',
+customT:'Custom colours',add:'Add',customHint:'For other brands (Artkal, Ikea, no-name). Pick “My colours” in the brand list to paint with them.',
+search:'Search colour / code',code:'Code',name:'Name',dropT:'Drop a picture here or tap to choose one',dropS:'PNG with a transparent background works best for characters and logos.',original:'Original',result:'Bead result',noImg:'No picture yet.',
+widthB:'Width (beads)',brandL:'Bead brand',maxC:'Max colours',dither:'Dithering',dNone:'None (clean, best for pixel art)',dFS:'Floyd–Steinberg (smoother photos)',dHalf:'Light (half strength)',
+onlyStock:'Only colours I have in stock',rmBg:'Remove background (corner colour)',tol:'Background tolerance',bright:'Brightness',contrast:'Contrast',sat:'Saturation',pname:'Project name',makeProj:'Create project from this',
+board:'Board',progress:'Progress',buildHint:'Tap beads on the board to tick them off. Drag to tick many.',rowDone:'Mark row done, next row',byColour:'By colour (tap to highlight)',showAll:'Show all colours',resetProg:'Reset progress',
+code2:'Code',colour:'Colour',need:'Need',have:'Have',short:'Short',packs:'Packs',shopSet:'Shopping settings',beadType:'Bead size',spare:'Spare beads (%)',packSize:'Beads per pack',packPrice:'Price per pack (฿)',speed:'Your speed (beads / minute)',copyList:'Copy shopping list',deduct:'Finished: take beads out of my stock',
+onlyOwned:'Only colours I own',lowAt:'Low when under',quick:'Quick add',inProj:'This project',timerT:'Ironing timer',cool2:'Cool 2 min',start:'Start',reset:'Reset',pause:'Pause',timerHint:'Beeps when time is up. Start when the iron touches the paper.',
+newProj:'New project',preset:'Board preset',custom:'Custom',w:'Width',h:'Height',boardSize:'Board size',create:'Create',backup:'Backup & move',backupHint:'Projects save automatically. Export a project as a file to keep a copy or move it to another device.',importF:'Import project file',
+ok:'OK',cancel:'Cancel',pen:'Pen (B)',eraser:'Eraser (E) · right-click also erases',fill:'Fill (G)',pick:'Pick colour (I)',line:'Line (L)',rect:'Rectangle (R)',rectF:'Filled rectangle',ellipse:'Ellipse (O)',pan:'Move board (H)',replace:'Replace all of these with the selected colour',
+pos:'Position',boardN:'Board',beads:'beads',colours:'colours',empty:'empty',size:'Real size',boards:'Boards',total:'Total',cost:'Estimated cost',timeEst:'Estimated build time',min:'min',hr:'h',shortAll:'Colours short',
+row:'Row',of:'of',rowEmpty:'No beads in this row',done:'placed',open:'Open',dup:'Duplicate',rename:'Rename',del:'Delete',exportJ:'Export file',delQ:'Delete project “{n}”? This cannot be undone.',copyOf:'Copy of {n}',
+saved:'File saved',copied:'Copied',syncOn:'Synced to your account',syncLocal:'Saved on this device',clearQ:'Remove every bead from this pattern? (Undo works.)',resizeT:'Resize pattern',anchor:'Anchor',aTL:'Top left',aC:'Centre',
+convQ:'Change every bead to the closest colour in:',outlineQ:'Add an outline around the design in the selected colour',exportT:'Export pattern image',whole:'Whole pattern',cellPx:'Cell size (px)',legend:'Include colour legend',saveHint:'Long-press or right-click the image to save it.',
+deductQ:'Take this project’s beads out of your stock?',deducted:'Stock updated',importBad:'That file is not a project file',imported:'Imported',created:'Project created',noStock:'No stock entered yet, using all colours',
+ownedK:'Colours owned',beadsK:'Beads in stock',lowK:'Running low',shopTitle:'Bead shopping list',sample:'Sample: heart',sampleNote:'Sample project, delete it in Projects',hama:'Hama Midi',perler:'Perler',customB:'My colours',updated:'Last edited',
+fuse1:'Light fuse — holes wide open, beads round',fuse2:'Medium fuse — holes smaller, strong (recommended)',fuse3:'Full fuse — holes closed, flat sheet',cm:'cm',palEmpty:'No custom colours yet, add some below',usedEmpty:'No beads yet. Pick a colour and draw on the board.'}};
+const t=(k,v)=>{let s=(TX[S.lang]||TX.en)[k]??TX.en[k]??k;if(v)for(const a in v)s=s.replace('{'+a+'}',v[a]);return s};
+
+/* ---------- colour science ---------- */
+const hexRgb=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+function rgbLab([r,g,b]){const f=v=>{v/=255;return v>0.04045?((v+0.055)/1.055)**2.4:v/12.92};r=f(r);g=f(g);b=f(b);
+ let x=(r*0.4124+g*0.3576+b*0.1805)/0.95047,y=r*0.2126+g*0.7152+b*0.0722,z=(r*0.0193+g*0.1192+b*0.9505)/1.08883;
+ const q=v=>v>0.008856?Math.cbrt(v):7.787*v+16/116;x=q(x);y=q(y);z=q(z);return[116*y-16,500*(x-y),200*(y-z)]}
+function de2000(A,B){const R=Math.PI/180,[L1,a1,b1]=A,[L2,a2,b2]=B;
+ const C1=Math.hypot(a1,b1),C2=Math.hypot(a2,b2),Cm=(C1+C2)/2,G=0.5*(1-Math.sqrt(Cm**7/(Cm**7+6103515625)));
+ const a1p=a1*(1+G),a2p=a2*(1+G),C1p=Math.hypot(a1p,b1),C2p=Math.hypot(a2p,b2);
+ const hh=(x,y)=>{if(!x&&!y)return 0;const v=Math.atan2(y,x)/R;return v<0?v+360:v};const h1=hh(a1p,b1),h2=hh(a2p,b2);
+ const dL=L2-L1,dC=C2p-C1p;let dh=0;if(C1p*C2p){dh=h2-h1;if(dh>180)dh-=360;else if(dh<-180)dh+=360}
+ const dH=2*Math.sqrt(C1p*C2p)*Math.sin(dh*R/2),Lm=(L1+L2)/2,Cp=(C1p+C2p)/2;let hm=h1+h2;
+ if(C1p*C2p){if(Math.abs(h1-h2)>180)hm+=hm<360?360:-360;hm/=2}
+ const T=1-0.17*Math.cos((hm-30)*R)+0.24*Math.cos(2*hm*R)+0.32*Math.cos((3*hm+6)*R)-0.2*Math.cos((4*hm-63)*R);
+ const dT=30*Math.exp(-(((hm-275)/25)**2)),Rc=2*Math.sqrt(Cp**7/(Cp**7+6103515625));
+ const Sl=1+0.015*(Lm-50)**2/Math.sqrt(20+(Lm-50)**2),Sc=1+0.045*Cp,Sh=1+0.015*Cp*T,Rt=-Math.sin(2*dT*R)*Rc;
+ return Math.sqrt((dL/Sl)**2+(dC/Sc)**2+(dH/Sh)**2+Rt*(dC/Sc)*(dH/Sh))}
+const lum=([r,g,b])=>0.299*r+0.587*g+0.114*b;
+
+/* ---------- palettes (approximate hex) ---------- */
+const RAW={hama:[['01','White','ขาว','#F2F2EF'],['02','Cream','ครีม','#EEE3BE'],['03','Yellow','เหลือง','#F5D21B'],['04','Orange','ส้ม','#EF7A1F'],['05','Red','แดง','#CE1F2C'],['06','Pink','ชมพู','#F19BBB'],['07','Purple','ม่วง','#6B4C9A'],['08','Blue','น้ำเงิน','#2B4EA3'],['09','Light blue','ฟ้า','#3B8DD3'],['10','Green','เขียว','#1E8546'],['11','Light green','เขียวอ่อน','#6DBE4B'],['12','Brown','น้ำตาล','#5C3B26'],['17','Grey','เทา','#8D9194'],['18','Black','ดำ','#1D1D1F'],['20','Reddish brown','น้ำตาลแดง','#97392A'],['21','Light brown','น้ำตาลอ่อน','#A86B3D'],['22','Dark red','แดงเข้ม','#8B1C2B'],['26','Flesh','สีเนื้อ','#EBAA8F'],['27','Beige','เบจ','#D8BA8C'],['28','Dark green','เขียวเข้ม','#24493A'],['29','Claret','แดงไวน์','#B3164E'],['30','Burgundy','เบอร์กันดี','#6B1B30'],['31','Turquoise','เทอร์ควอยซ์','#3CA2B5'],['33','Cerise','ชมพูเชอร์รี','#DE4580'],['43','Pastel yellow','เหลืองพาสเทล','#F4EA7C'],['44','Pastel red','แดงพาสเทล','#EF8A86'],['45','Pastel purple','ม่วงพาสเทล','#B39BCB'],['46','Pastel blue','ฟ้าพาสเทล','#9CBDE4'],['47','Pastel green','เขียวพาสเทล','#A9D79B'],['48','Pastel pink','ชมพูพาสเทล','#E79CC3'],['49','Azure','ฟ้าสด','#47B7DF'],['60','Teddy brown','น้ำตาลหมี','#B37A3B'],['70','Light grey','เทาอ่อน','#C4C7C9'],['71','Dark grey','เทาเข้ม','#4A4E52'],['75','Tan','แทน','#C8A37B'],['76','Nougat','นูกัต','#9D6E4F'],['78','Peach','พีช','#F3C6A6'],['79','Apricot','แอปริคอต','#F3A66C'],['82','Plum','พลัม','#7C2C5F'],['83','Petrol','เขียวปิโตรล','#1D6D79'],['84','Olive','เขียวมะกอก','#707A36']],
+perler:[['01','White','ขาว','#F3F3F1'],['02','Cream','ครีม','#EFE2B9'],['03','Yellow','เหลือง','#F6D320'],['04','Orange','ส้ม','#F07C24'],['05','Red','แดง','#C9202E'],['06','Bubblegum','ชมพูหมากฝรั่ง','#EE8DB8'],['07','Purple','ม่วง','#6F4C9E'],['08','Dark blue','น้ำเงินเข้ม','#1F3E8E'],['09','Light blue','ฟ้า','#3D86CF'],['10','Dark green','เขียวเข้ม','#1E7A44'],['11','Light green','เขียวอ่อน','#5FB548'],['12','Brown','น้ำตาล','#5B3A24'],['17','Grey','เทา','#8F9396'],['18','Black','ดำ','#1C1C1E'],['20','Rust','สนิม','#A3442B'],['21','Light brown','น้ำตาลอ่อน','#A9713F'],['33','Peach','พีช','#F4C2A0'],['35','Tan','แทน','#C8A57E'],['38','Magenta','บานเย็น','#D23C8E'],['52','Pastel blue','ฟ้าพาสเทล','#94BEE8'],['53','Pastel green','เขียวพาสเทล','#A6DB9A'],['54','Pastel lavender','ลาเวนเดอร์','#B9A4D8'],['56','Pastel yellow','เหลืองพาสเทล','#F6EC8A'],['57','Cheddar','เชดดาร์','#F3A72A'],['58','Toothpaste','มิ้นต์','#A5E0D8'],['59','Hot coral','ปะการัง','#F45B57'],['60','Plum','พลัม','#9B3D8E'],['61','Kiwi lime','เขียวกีวี','#A9C83A'],['62','Turquoise','เทอร์ควอยซ์','#2FA8C0'],['63','Blush','ชมพูอมส้ม','#F48E8E'],['79','Light pink','ชมพูอ่อน','#F6BCD3'],['83','Pink','ชมพู','#F06FA4'],['88','Raspberry','ราสป์เบอร์รี','#B4245A'],['90','Butterscotch','บัตเตอร์สก็อต','#D18A35'],['91','Parrot green','เขียวนกแก้ว','#1FA05A'],['92','Dark grey','เทาเข้ม','#4D5156'],['93','Blueberry cream','ฟ้าบลูเบอร์รี','#7FA4DC'],['96','Cranapple','แดงแครนเบอร์รี','#9C1F30'],['97','Prickly pear','เขียวกระบองเพชร','#C8DD5E'],['98','Sand','ทราย','#E2CFA2']]};
+const PFX={hama:'H',perler:'P',custom:'C'};
+const COL={},BR={hama:[],perler:[],custom:[]};
+function addCol(brand,code,en,th,hex){const k=PFX[brand]+code,rgb=hexRgb(hex),o={k,brand,code:(brand==='perler'?'P':'')+code,en,th,hex,rgb,lab:rgbLab(rgb),lite:lum(rgb)>150};COL[k]=o;BR[brand].push(o);return o}
+for(const b of ['hama','perler'])for(const r of RAW[b])addCol(b,...r);
+function rebuildCustom(){for(const o of BR.custom)delete COL[o.k];BR.custom=[];for(const c of S.custom)addCol('custom',c.code,c.name,c.name,c.hex)}
+const nm=o=>o?(S.lang==='th'?o.th:o.en):'';
+const brandName=b=>b==='custom'?t('customB'):t(b);
+
+/* ---------- state ---------- */
+const S=Object.assign({lang:'en',tab:'design',tool:'pen',color:'H05',zoom:18,grid:true,sym:false,look:'bead',mx:false,my:false,cur:null,inv:{},custom:[],shop:{spare:10,pack:1000,price:59,speed:8},lowAt:100,setUpd:0},LS.get('prefs',{}));
+S.projects=LS.get('projects',{});
+rebuildCustom();
+let P=null,undoS=[],redoS=[];
+const SYM='ABCDEFGHJKLMNPQRSTUVWXYZ23456789abdefghkmnqrty+#%&=@?!$'.split('');
+
+function uid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function newProj(name,w,h,brand,board){return{id:uid(),name,w,h,brand,bead:'midi',board:board||29,cells:Array(w*h).fill(''),done:Array(w*h).fill(0),updated:Date.now(),row:0,bsel:0}}
+function sample(){const rows=['...ddd.....ddd...','..drrrd...drrrd..','.drwwrrd.drrrrrd.','drwwrrrrdrrrrrrrd','drwrrrrrrrrrrrrrd','drrrrrrrrrrrrrrpd','drrrrrrrrrrrrrrpd','.drrrrrrrrrrrrpd.','..drrrrrrrrrrpd..','...drrrrrrrrpd...','....drrrrrrpd....','.....drrrrpd.....','......drrpd......','.......dpd.......','........d........'];
+ const m={d:'H22',r:'H05',w:'H01',p:'H29'},w=17,h=rows.length,p=newProj(t('sample'),w,h,'hama',29);
+ rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(m[ch])p.cells[y*w+x]=m[ch]}));p.sample=true;return p}
+if(!Object.keys(S.projects).length){const s=sample();S.projects[s.id]=s;S.cur=s.id}
+function fixProj(p){p.done=p.done&&p.done.length===p.w*p.h?p.done:Array(p.w*p.h).fill(0);p.board=p.board||29;p.bead=p.bead||'midi';p.row=p.row||0;p.bsel=p.bsel||0;return p}
+function openProj(id){if(!S.projects[id])id=Object.keys(S.projects)[0];P=fixProj(S.projects[id]);S.cur=P.id;undoS=[];redoS=[];if(!COL[S.color]||COL[S.color].brand!==P.brand)S.color=(BR[P.brand][0]||BR.hama[4]).k;savePrefs();renderAll()}
+
+/* ---------- saving: this device + your account ---------- */
+let DB=null,UIDv=null,dirty=new Set(),setDirty=false,saveT=0;
+const chains={};
+function chainWrite(id,fn){chains[id]=(chains[id]||Promise.resolve()).then(fn).catch(()=>{});return chains[id]}
+function savePrefs(){const {projects,...p}=S;LS.set('prefs',p)}
+function touch(){P.updated=Date.now();dirty.add(P.id);queueSave()}
+function queueSave(){clearTimeout(saveT);saveT=setTimeout(flush,700)}
+function flush(){LS.set('projects',S.projects);savePrefs();if(!DB)return;
+ for(const id of dirty){const p=S.projects[id];if(p)chainWrite(id,()=>DB.collection('data/users/'+UIDv).doc('proj_'+id).set({j:JSON.stringify(p),u:p.updated}))}
+ dirty.clear();if(setDirty){setDirty=false;const v={inv:S.inv,custom:S.custom,shop:S.shop,lowAt:S.lowAt,u:S.setUpd};chainWrite('settings',()=>DB.collection('data/users/'+UIDv).doc('settings').set({j:JSON.stringify(v)}))}}
+function touchSet(){S.setUpd=Date.now();setDirty=true;queueSave()}
+function remoteDel(id){if(DB)chainWrite(id,()=>DB.collection('data/users/'+UIDv).doc('proj_'+id).delete())}
+function setSync(on){$('#sync').textContent=on?'● '+t('syncOn'):t('syncLocal')}
+async function connect(){try{const c=window.claude;if(!c||!c.use)return;const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+ const snap=await Promise.race([db.collection('data/users/'+id).get(),new Promise((_,r)=>setTimeout(()=>r('t'),10000))]);DB=db;UIDv=id;
+ let changed=false;const seen=new Set();
+ for(const d of snap.docs){const v=d.data();if(!v||typeof v.j!=='string')continue;let o;try{o=JSON.parse(v.j)}catch(e){continue}
+  if(d.id==='settings'){if((o.u||0)>(S.setUpd||0)){Object.assign(S,{inv:o.inv||{},custom:o.custom||[],shop:o.shop||S.shop,lowAt:o.lowAt??S.lowAt,setUpd:o.u});rebuildCustom();changed=true}else setDirty=true;continue}
+  if(!o.id||!Array.isArray(o.cells))continue;seen.add(o.id);const l=S.projects[o.id];
+  if(!l||(o.updated||0)>(l.updated||0)){S.projects[o.id]=o;changed=true}else if((l.updated||0)>(o.updated||0))dirty.add(o.id)}
+ for(const id in S.projects)if(!seen.has(id)&&!S.projects[id].sample)dirty.add(id);
+ if(!snap.docs.some(d=>d.id==='settings'))setDirty=true;
+ setSync(true);if(changed){openProj(S.projects[S.cur]?S.cur:Object.keys(S.projects)[0])}flush()}catch(e){setSync(false)}}
+
+/* ---------- i18n apply ---------- */
+function applyLang(){document.documentElement.lang=S.lang;$('#lang').value=S.lang;
+ for(const e of $$('[data-i]'))e.textContent=t(e.dataset.i);for(const e of $$('[data-ph]'))e.placeholder=t(e.dataset.ph);setSync(!!DB);document.title=t('app')}
+
+/* ---------- drawing ---------- */
+const probe=document.createElement('i');probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none';document.body.append(probe);
+function css(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color}
+function sizeCv(c,w,h){const d=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+'px';c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return g}
+function symMap(p){const cnt=counts(p),m={};cnt.forEach(([k],i)=>m[k]=SYM[i%SYM.length]);return m}
+function drawPat(g,p,z,o={}){const {w,h,cells}=p,W=w*z,H=h*z,peg=o.peg||css('--peg'),dot=css('--pegdot'),dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+ g.fillStyle=peg;g.fillRect(0,0,W,H);const sm=o.sym&&z>=11?symMap(p):null;if(sm){g.font=`600 ${Math.round(z*0.48)}px Sarabun,sans-serif`;g.textAlign='center';g.textBaseline='middle'}
+ const flat=S.look==='flat'||o.flat;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=o.prev&&o.prev.has(i)?o.prev.get(i):cells[i],px=x*z,py=y*z,cx=px+z/2,cy=py+z/2;
+  if(!k){if(z>=7){g.fillStyle=dot;g.beginPath();g.arc(cx,cy,Math.max(1,z*0.13),0,6.283);g.fill()}continue}
+  const c=COL[k];if(!c)continue;let a=1;if(o.focus&&o.focus!==k)a=0.16;if(o.region&&!o.region(x,y))a=Math.min(a,0.22);if(o.done&&p.done[i]&&!o.focus)a=Math.min(a,0.45);g.globalAlpha=a;
+  g.fillStyle=c.hex;
+  if(flat||z<6){g.fillRect(px,py,z+0.5,z+0.5)}else{g.beginPath();g.arc(cx,cy,z*0.47,0,6.283);g.fill();if(z>=9){g.fillStyle=dark?'rgba(255,255,255,.12)':'rgba(255,255,255,.35)';g.beginPath();g.arc(cx-z*0.14,cy-z*0.16,z*0.12,0,6.283);g.fill();g.fillStyle=peg;g.beginPath();g.arc(cx,cy,z*0.15,0,6.283);g.fill();g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.stroke()}}
+  if(sm){g.fillStyle=c.lite?'#111':'#fff';if(!flat&&z>=9){g.fillStyle=c.lite?'#111':'#fff';g.globalAlpha=a;g.fillText(sm[k],cx,cy+0.5)}else g.fillText(sm[k],cx,cy+0.5)}
+  if(o.done&&p.done[i]){g.globalAlpha=1;g.strokeStyle=o.focus&&o.focus!==k?'rgba(11,143,139,.35)':'#0b8f8b';g.lineWidth=Math.max(1.5,z*0.12);g.beginPath();g.moveTo(px+z*0.22,cy);g.lineTo(px+z*0.42,py+z*0.72);g.lineTo(px+z*0.8,py+z*0.28);g.stroke()}}
+ g.globalAlpha=1;
+ if((o.grid??S.grid)&&z>=6){g.lineWidth=1;for(let x=0;x<=w;x++){g.strokeStyle=x%5===0?'rgba(120,130,140,.45)':'rgba(120,130,140,.18)';g.beginPath();g.moveTo(x*z+.5,0);g.lineTo(x*z+.5,H);g.stroke()}
+  for(let y=0;y<=h;y++){g.strokeStyle=y%5===0?'rgba(120,130,140,.45)':'rgba(120,130,140,.18)';g.beginPath();g.moveTo(0,y*z+.5);g.lineTo(W,y*z+.5);g.stroke()}}
+ const B=p.board||29;g.strokeStyle='#0b8f8b';g.lineWidth=2;for(let x=B;x<w;x+=B){g.beginPath();g.moveTo(x*z,0);g.lineTo(x*z,H);g.stroke()}for(let y=B;y<h;y+=B){g.beginPath();g.moveTo(0,y*z);g.lineTo(W,y*z);g.stroke()}
+ if(o.rowBox){const [x0,y0,x1]=o.rowBox;g.strokeStyle='#ff5a5f';g.lineWidth=3;g.strokeRect(x0*z+1.5,y0*z+1.5,(x1-x0)*z-3,z-3)}}
+
+/* ---------- design view ---------- */
+const cv=$('#cv');let g=null;
+const ICON={pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',eraser:'<path d="M7 20h12"/><path d="M5 15l9-9 5 5-8 8H8z"/>',fill:'<path d="M4 12l7-7 7 7-7 7z"/><path d="M20 15c0 2-1 3-1.5 3S17 17 17 15l1.5-2z"/>',pick:'<path d="M14 4l6 6-2 2-6-6z"/><path d="M12 8L4 16v4h4l8-8"/>',line:'<path d="M5 19L19 5"/>',rect:'<rect x="4" y="5" width="16" height="14" rx="1"/>',rectF:'<rect x="4" y="5" width="16" height="14" rx="1" fill="currentColor"/>',ellipse:'<ellipse cx="12" cy="12" rx="8" ry="6"/>',pan:'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>'};
+const TOOLS=['pen','eraser','fill','pick','line','rect','rectF','ellipse','pan'];
+function renderTools(){$('#tools').innerHTML=TOOLS.map((k,i)=>(i===4||i===8?'<div class="sep"></div>':'')+`<button class="tool${S.tool===k?' on':''}" data-tool="${k}" title="${esc(t(k))}" aria-label="${esc(t(k))}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></button>`).join('');$('#stage').classList.toggle('pan',S.tool==='pan')}
+function draw(prev){if(!P)return;const z=S.zoom;g=sizeCv(cv,P.w*z,P.h*z);drawPat(g,P,z,{prev,sym:S.sym})}
+function counts(p){const m={};for(const k of p.cells)if(k)m[k]=(m[k]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function renderSide(){const c=COL[S.color];$('#curB').style.setProperty('--c',c?c.hex:'#ccc');$('#curN').textContent=c?nm(c):'';$('#curC').textContent=c?`${c.code} · ${brandName(c.brand)} · ${c.hex}`:'';
+ const bs=$('#brand');bs.innerHTML=['hama','perler','custom'].map(b=>`<option value="${b}"${b===P.brand?' selected':''}>${esc(brandName(b))}</option>`).join('');
+ const q=$('#palQ').value.trim().toLowerCase(),list=BR[P.brand].filter(o=>!q||o.code.toLowerCase().includes(q)||o.en.toLowerCase().includes(q)||o.th.includes(q));
+ $('#pal').innerHTML=list.length?list.map(o=>`<button class="bead${o.k===S.color?' sel':''}${S.inv[o.k]>0||!Object.keys(S.inv).length?'':' out'}" style="--c:${o.hex}" data-col="${o.k}" title="${esc(o.code+' '+nm(o))}" aria-label="${esc(o.code+' '+nm(o))}"></button>`).join(''):`<p class="muted">${esc(P.brand==='custom'?t('palEmpty'):'—')}</p>`;
+ const cn=counts(P),tot=cn.reduce((s,a)=>s+a[1],0),sm=symMap(P);
+ $('#used').innerHTML=cn.length?cn.map(([k,n])=>{const o=COL[k];return o?`<div><button class="bead" style="--c:${o.hex}" data-col="${k}" aria-label="${esc(nm(o))}"></button><span>${esc(o.code)} ${esc(nm(o))} <span class="muted">[${esc(sm[k])}]</span></span><span class="num">${fmt(n)}</span><button class="btn sm" data-rep="${k}" title="${esc(t('replace'))}" aria-label="${esc(t('replace'))}">⇄</button></div>`:''}).join('')+`<div><span></span><b>${esc(t('total'))}</b><b class="num">${fmt(tot)}</b><span></span></div>`:`<p class="muted">${esc(t('usedEmpty'))}</p>`;
+ $('#undo').disabled=!undoS.length;$('#redo').disabled=!redoS.length}
+function status(cell){const B=P.board,bx=Math.ceil(P.w/B);let s=`<span><b>${esc(P.name)}</b></span><span>${P.w}×${P.h} ${esc(t('beads'))}</span>`;
+ if(cell){const k=P.cells[cell.y*P.w+cell.x],o=COL[k];s+=`<span>${esc(t('pos'))} <b>${cell.x+1}, ${cell.y+1}</b></span><span>${esc(t('boardN'))} <b>${Math.floor(cell.y/B)*bx+Math.floor(cell.x/B)+1}</b> (${cell.x%B+1}, ${cell.y%B+1})</span><span>${o?esc(o.code+' '+nm(o)):esc(t('empty'))}</span>`}
+ $('#status').innerHTML=s}
+function cellAt(e,c=cv,z=S.zoom,p=P){const r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/z),y=Math.floor((e.clientY-r.top)/z);return x>=0&&y>=0&&x<p.w&&y<p.h?{x,y}:null}
+function pushUndo(){undoS.push({c:P.cells.slice(),w:P.w,h:P.h,d:P.done.slice()});if(undoS.length>100)undoS.shift();redoS=[]}
+function restore(from,to){if(!from.length)return;to.push({c:P.cells.slice(),w:P.w,h:P.h,d:P.done.slice()});const s=from.pop();P.cells=s.c;P.w=s.w;P.h=s.h;P.done=s.d;commit()}
+function mirrors(x,y){const o=[[x,y]];if(S.mx)o.push([P.w-1-x,y]);if(S.my)o.push([x,P.h-1-y]);if(S.mx&&S.my)o.push([P.w-1-x,P.h-1-y]);return o}
+function setCell(x,y,k,map){for(const [a,b] of mirrors(x,y)){if(a<0||b<0||a>=P.w||b>=P.h)continue;const i=b*P.w+a;if(map)map.set(i,k);else{P.cells[i]=k;if(!k)P.done[i]=0}}}
+function linePts(x0,y0,x1,y1){const o=[],dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(;;){o.push([x0,y0]);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}return o}
+function shapePts(t_,a,b){const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y),o=[];
+ if(t_==='line')return linePts(a.x,a.y,b.x,b.y);
+ if(t_==='rect'||t_==='rectF'){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(t_==='rectF'||x===x0||x===x1||y===y0||y===y1)o.push([x,y]);return o}
+ const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2+0.5,ry=(y1-y0)/2+0.5,ins=(x,y)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(ins(x,y)&&(!ins(x-1,y)||!ins(x+1,y)||!ins(x,y-1)||!ins(x,y+1)))o.push([x,y]);return o}
+function flood(x,y,k){const w=P.w,h=P.h,src=P.cells[y*w+x];if(src===k)return;const st=[[x,y]];while(st.length){const [a,b]=st.pop();if(a<0||b<0||a>=w||b>=h)continue;const i=b*w+a;if(P.cells[i]!==src)continue;P.cells[i]=k;if(!k)P.done[i]=0;st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}}
+function commit(){touch();draw();renderSide()}
+let drag=null;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{if(S.tool==='pan')return;const p=cellAt(e);if(!p)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+ let tool=S.tool;const k=e.button===2||tool==='eraser'?'':S.color;if(e.button===2&&!['line','rect','rectF','ellipse'].includes(tool))tool='pen';
+ if(tool==='pick'){const v=P.cells[p.y*P.w+p.x];if(v){S.color=v;S.tool='pen';renderTools();renderSide();savePrefs()}return}
+ if(tool==='fill'){pushUndo();flood(p.x,p.y,k);for(const [a,b] of mirrors(p.x,p.y).slice(1))flood(a,b,k);commit();return}
+ if(tool==='pen'||tool==='eraser'){pushUndo();setCell(p.x,p.y,k);drag={t:'pen',last:p,k};draw();return}
+ drag={t:tool,a:p,b:p,k};const m=new Map();for(const [x,y] of shapePts(tool,p,p))setCell(x,y,k,m);draw(m)});
+cv.addEventListener('pointermove',e=>{const p=cellAt(e);status(p);if(!drag||!p)return;
+ if(drag.t==='pen'){if(p.x===drag.last.x&&p.y===drag.last.y)return;for(const [x,y] of linePts(drag.last.x,drag.last.y,p.x,p.y))setCell(x,y,drag.k);drag.last=p;draw();return}
+ if(p.x===drag.b.x&&p.y===drag.b.y)return;drag.b=p;const m=new Map();for(const [x,y] of shapePts(drag.t,drag.a,p))setCell(x,y,drag.k,m);draw(m)});
+function endDrag(){if(!drag)return;if(drag.t!=='pen'){pushUndo();for(const [x,y] of shapePts(drag.t,drag.a,drag.b))setCell(x,y,drag.k)}drag=null;commit()}
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('pointerleave',()=>{if(!drag)status(null)});
+$('#stage').addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZoom(S.zoom+(e.deltaY<0?2:-2))},{passive:false});
+function setZoom(z){S.zoom=clamp(Math.round(z),4,48);$('#zoom').value=S.zoom;draw();savePrefs()}
+function fitZoom(st,p){return clamp(Math.floor(Math.min((st.clientWidth-44)/p.w,(st.clientHeight-44)/p.h)),3,48)}
+$('#zoom').oninput=e=>setZoom(+e.target.value);$('#zi').onclick=()=>setZoom(S.zoom+2);$('#zo').onclick=()=>setZoom(S.zoom-2);$('#fit').onclick=()=>setZoom(fitZoom($('#stage'),P));
+$('#undo').onclick=()=>restore(undoS,redoS);$('#redo').onclick=()=>restore(redoS,undoS);
+$('#mx').onchange=e=>{S.mx=e.target.checked;savePrefs()};$('#my').onchange=e=>{S.my=e.target.checked;savePrefs()};
+$('#gridT').onchange=e=>{S.grid=e.target.checked;draw();savePrefs()};$('#symT').onchange=e=>{S.sym=e.target.checked;draw();savePrefs()};
+$('#look').onchange=e=>{S.look=e.target.value;draw();savePrefs()};
+$('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;S.tool=b.dataset.tool;renderTools();savePrefs()};
+$('#palQ').oninput=renderSide;
+$('#brand').onchange=e=>{P.brand=e.target.value;if(BR[P.brand][0])S.color=BR[P.brand][0].k;touch();renderSide()};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-col]');if(c&&c.closest('#v-design')){S.color=c.dataset.col;if(['eraser','pick','pan'].includes(S.tool)){S.tool='pen';renderTools()}renderSide();savePrefs()}
+ const r=e.target.closest('[data-rep]');if(r){const from=r.dataset.rep;if(from===S.color)return;pushUndo();P.cells=P.cells.map(k=>k===from?S.color:k);commit()}});
+$('#cAdd').onclick=()=>{const hex=$('#cHex').value,code=($('#cCode').value.trim()||String(S.custom.length+1)).replace(/[^\w.-]/g,'').slice(0,8),name=$('#cName').value.trim().slice(0,40)||hex;
+ if(S.custom.some(c=>c.code===code)){S.custom=S.custom.filter(c=>c.code!==code)}S.custom.push({code,name,hex});rebuildCustom();touchSet();$('#cCode').value=$('#cName').value='';P.brand='custom';S.color='C'+code;touch();renderSide();toast('✓')};
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||S.tab!=='design')return;const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?restore(redoS,undoS):restore(undoS,redoS);return}if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();restore(redoS,undoS);return}
+ const m={b:'pen',e:'eraser',g:'fill',i:'pick',l:'line',r:'rect',o:'ellipse',h:'pan'};if(m[k]&&!e.ctrlKey&&!e.metaKey){S.tool=m[k];renderTools()}if(k==='+'||k==='=')setZoom(S.zoom+2);if(k==='-')setZoom(S.zoom-2)});
+
+/* pattern operations */
+function remap(w,h,fn){const c=Array(w*h).fill(''),d=Array(w*h).fill(0);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const s=fn(x,y);if(s){c[y*w+x]=P.cells[s[1]*P.w+s[0]];d[y*w+x]=P.done[s[1]*P.w+s[0]]}}P.cells=c;P.done=d;P.w=w;P.h=h}
+const OPS={
+ flipH(){pushUndo();remap(P.w,P.h,(x,y)=>[P.w-1-x,y]);commit()},
+ flipV(){pushUndo();remap(P.w,P.h,(x,y)=>[x,P.h-1-y]);commit()},
+ rot(){pushUndo();const ow=P.w,oh=P.h;remap(oh,ow,(x,y)=>[y,oh-1-x]);commit()},
+ trim(){let x0=P.w,y0=P.h,x1=-1,y1=-1;P.cells.forEach((k,i)=>{if(!k)return;const x=i%P.w,y=(i/P.w)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});if(x1<0)return;pushUndo();remap(x1-x0+1,y1-y0+1,(x,y)=>[x+x0,y+y0]);commit()},
+ async clear(){if(!await modal(`<p>${esc(t('clearQ'))}</p>`))return;pushUndo();P.cells.fill('');P.done.fill(0);commit()},
+ outline(){pushUndo();const w=P.w,h=P.h,src=P.cells.slice();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(src[i])continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const X=x+a,Y=y+b;return X>=0&&Y>=0&&X<w&&Y<h&&src[Y*w+X]&&src[Y*w+X]!==S.color}))P.cells[i]=S.color}commit()},
+ async resize(){const ok=await modal(`<h3>${esc(t('resizeT'))}</h3><div class="row"><label class="f" style="flex:1"><span>${esc(t('w'))}</span><input type="number" id="rw" value="${P.w}" min="1" max="300"></label><label class="f" style="flex:1"><span>${esc(t('h'))}</span><input type="number" id="rh" value="${P.h}" min="1" max="300"></label></div><label class="f"><span>${esc(t('boardSize'))}</span><input type="number" id="rb" value="${P.board}" min="5" max="100"></label><label class="f"><span>${esc(t('anchor'))}</span><select id="ra"><option value="tl">${esc(t('aTL'))}</option><option value="c">${esc(t('aC'))}</option></select></label>`);
+  if(!ok)return;const w=clamp(+$('#rw').value||P.w,1,300),h=clamp(+$('#rh').value||P.h,1,300),c=$('#ra').value==='c';P.board=clamp(+$('#rb').value||29,5,100);const ox=c?Math.floor((w-P.w)/2):0,oy=c?Math.floor((h-P.h)/2):0;
+  pushUndo();remap(w,h,(x,y)=>{const sx=x-ox,sy=y-oy;return sx>=0&&sy>=0&&sx<P.w&&sy<P.h?[sx,sy]:null});commit();setZoom(fitZoom($('#stage'),P))},
+ async convert(){const ok=await modal(`<p>${esc(t('convQ'))}</p><select id="cb">${['hama','perler','custom'].filter(b=>BR[b].length).map(b=>`<option value="${b}">${esc(brandName(b))}</option>`).join('')}</select>`);if(!ok)return;const b=$('#cb').value,list=BR[b],memo={};
+  pushUndo();P.cells=P.cells.map(k=>{if(!k||!COL[k])return k;if(!(k in memo)){let best=list[0],bd=1e9;for(const o of list){const d=de2000(COL[k].lab,o.lab);if(d<bd){bd=d;best=o}}memo[k]=best.k}return memo[k]});P.brand=b;S.color=list[0].k;commit()},
+ export:()=>exportDlg()};
+$$('[data-act]').forEach(b=>b.onclick=()=>OPS[b.dataset.act]());
+
+/* ---------- export image ---------- */
+async function exportDlg(){const B=P.board,bx=Math.ceil(P.w/B),by=Math.ceil(P.h/B);
+ const ok=await modal(`<h3>${esc(t('exportT'))}</h3><label class="f"><span>${esc(t('board'))}</span><select id="eb"><option value="-1">${esc(t('whole'))}</option>${Array.from({length:bx*by},(_,i)=>`<option value="${i}">${esc(t('boardN'))} ${i+1}</option>`).join('')}</select></label><label class="f"><span>${esc(t('cellPx'))}</span><input type="number" id="ec" value="24" min="8" max="60"></label><label class="c"><input type="checkbox" id="es" checked>${esc(t('symbols'))}</label><label class="c"><input type="checkbox" id="el" checked>${esc(t('legend'))}</label>`,{ok:t('exportPng')});
+ if(!ok)return;const bi=+$('#eb').value,z=clamp(+$('#ec').value||24,8,60),sym=$('#es').checked,leg=$('#el').checked;
+ let x0=0,y0=0,w=P.w,h=P.h;if(bi>=0){x0=(bi%bx)*B;y0=Math.floor(bi/bx)*B;w=Math.min(B,P.w-x0);h=Math.min(B,P.h-y0)}
+ const sub={...P,w,h,board:bi>=0?999:P.board,cells:[],done:[]};for(let y=0;y<h;y++)for(let x=0;x<w;x++){sub.cells.push(P.cells[(y+y0)*P.w+x+x0]);sub.done.push(0)}
+ const sm=symMap(P),cn=counts(sub),m=28,top=56,lw=Math.max(w*z,360),cols=Math.max(1,Math.floor(lw/180)),lh=leg?Math.ceil(cn.length/cols)*30+40:0;
+ const c=document.createElement('canvas');c.width=lw+m*2;c.height=top+h*z+m+lh+20;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ x.fillStyle='#1b1d24';x.font='600 20px Mitr,Sarabun,sans-serif';x.fillText(P.name+(bi>=0?` · ${t('boardN')} ${bi+1}`:''),m,30);x.font='14px Sarabun,sans-serif';x.fillStyle='#5f6574';x.fillText(`${w}×${h} · ${brandName(P.brand)} · ${cn.reduce((s,a)=>s+a[1],0)} ${t('beads')}`,m,48);
+ x.save();x.translate(m,top);const keepLook=S.look;S.look='flat';const tmp={...sub};
+ // use pattern-wide symbols
+ const g2=x;drawPat(g2,tmp,z,{sym:false,peg:'#f3f4f6',grid:true});S.look=keepLook;
+ if(sym&&z>=10){g2.font=`600 ${Math.round(z*0.5)}px Sarabun,sans-serif`;g2.textAlign='center';g2.textBaseline='middle';for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const k=sub.cells[yy*w+xx];if(!k||!COL[k])continue;g2.fillStyle=COL[k].lite?'#111':'#fff';g2.fillText(sm[k],xx*z+z/2,yy*z+z/2+0.5)}}
+ x.restore();x.fillStyle='#5f6574';x.font='11px Sarabun,sans-serif';x.textAlign='center';for(let i=4;i<w;i+=5)x.fillText(String(x0+i+1),m+i*z+z/2,top-4);x.textAlign='right';for(let i=4;i<h;i+=5)x.fillText(String(y0+i+1),m-4,top+i*z+z/2+4);
+ if(leg){x.textAlign='left';x.textBaseline='middle';let ly=top+h*z+m+10;cn.forEach(([k,n],i)=>{const o=COL[k];if(!o)return;const cx=m+(i%cols)*180,cy=ly+Math.floor(i/cols)*30;x.fillStyle=o.hex;x.beginPath();x.arc(cx+11,cy,11,0,6.283);x.fill();x.strokeStyle='rgba(0,0,0,.2)';x.stroke();x.fillStyle=o.lite?'#111':'#fff';x.font='600 12px Sarabun,sans-serif';x.textAlign='center';x.fillText(sm[k],cx+11,cy+1);x.textAlign='left';x.fillStyle='#1b1d24';x.font='13px Sarabun,sans-serif';x.fillText(`${o.code} ${nm(o)} × ${n}`,cx+28,cy)})}
+ c.toBlob(b=>saveFile(`${P.name.replace(/[^\w฀-๿ -]/g,'')||'pattern'}${bi>=0?'-board'+(bi+1):''}.png`,b,'image'),'image/png')}
+async function saveFile(name,blob,kind){
+ try{const c=window.claude;if(c&&c.use){const d=await c.use('downloads');if(d){await d.save({filename:name,data:blob});toast(t('saved'));return}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.code||e.message||'')))return}
+ const url=URL.createObjectURL(blob);if(kind==='image')modal(`<p class="muted">${esc(t('saveHint'))}</p><img src="${url}" alt="">`,{ok:t('ok')});
+ else{const txt=await blob.text();modal(`<textarea readonly id="jt">${esc(txt)}</textarea>`,{ok:t('copyList').split(' ')[0]}).then(ok=>{if(ok)copyText(txt)})}}
+async function copyText(s){try{await navigator.clipboard.writeText(s);toast(t('copied'))}catch(e){const ta=document.createElement('textarea');ta.value=s;document.body.append(ta);ta.select();try{document.execCommand('copy');toast(t('copied'))}catch(_){}ta.remove()}}
+
+/* ---------- photo → pattern ---------- */
+let IMG=null,IRES=null,iT=0;
+const icv=$('#icv');
+function loadImg(f){if(!f||!f.type.startsWith('image/'))return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{IMG=im;$('#origBox').innerHTML='';const c=im.cloneNode();c.alt='';$('#origBox').append(c);if(!$('#iname').value)$('#iname').value=f.name.replace(/\.[^.]+$/,'').slice(0,40);convertSoon()};im.src=url}
+$('#imgIn').onchange=e=>loadImg(e.target.files[0]);
+const drop=$('#drop');['dragenter','dragover'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.remove('over')}));drop.addEventListener('drop',e=>loadImg(e.dataTransfer.files[0]));
+function iopts(){return{w:+$('#iw').value,brand:$('#ibrand').value,max:+$('#imc').value,dith:+$('#idith').value,stock:$('#istock').checked,bg:$('#ibg').checked,tol:+$('#itol').value,br:+$('#ibr').value,co:+$('#ico').value,sa:+$('#isa').value}}
+function ilabels(){const o=iopts();$('#iwV').textContent=`${o.w} × ${IMG?Math.max(1,Math.round(IMG.height*o.w/IMG.width)):'?'}`;$('#imcV').textContent=o.max;$('#itolV').textContent=o.tol;$('#ibrV').textContent=o.br;$('#icoV').textContent=o.co;$('#isaV').textContent=o.sa}
+function convertSoon(){ilabels();clearTimeout(iT);iT=setTimeout(convertImg,150)}
+['#iw','#ibrand','#imc','#idith','#istock','#ibg','#itol','#ibr','#ico','#isa'].forEach(s=>$(s).addEventListener('input',convertSoon));
+$$('[data-w]').forEach(b=>b.onclick=()=>{$('#iw').value=b.dataset.w;convertSoon()});
+function convertImg(){if(!IMG)return;const o=iopts(),w=o.w,h=Math.max(1,Math.round(IMG.height*w/IMG.width));
+ let src=IMG,sw=IMG.naturalWidth,sh=IMG.naturalHeight;while(sw/2>w*2&&sh/2>h*2){const tc=document.createElement('canvas');tc.width=Math.round(sw/2);tc.height=Math.round(sh/2);const tg=tc.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(src,0,0,tc.width,tc.height);src=tc;sw=tc.width;sh=tc.height}
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+ const n=w*h,px=new Float32Array(n*3),al=new Uint8Array(n),cf=(259*(o.co*2.55+255))/(255*(259-o.co*2.55)),sf=1+o.sa/100;
+ for(let i=0;i<n;i++){let r=d[i*4],gg=d[i*4+1],b=d[i*4+2];al[i]=d[i*4+3];r+=o.br*2.55;gg+=o.br*2.55;b+=o.br*2.55;r=cf*(r-128)+128;gg=cf*(gg-128)+128;b=cf*(b-128)+128;const gr=0.299*r+0.587*gg+0.114*b;r=gr+(r-gr)*sf;gg=gr+(gg-gr)*sf;b=gr+(b-gr)*sf;px[i*3]=clamp(r,0,255);px[i*3+1]=clamp(gg,0,255);px[i*3+2]=clamp(b,0,255)}
+ let pal=BR[o.brand];if(o.stock){const f=pal.filter(c=>(S.inv[c.k]||0)>0);if(f.length)pal=f;else toast(t('noStock'))}if(!pal.length)pal=BR.hama;
+ const mk=list=>{const memo=new Map();return(r,g_,b)=>{const key=(r<<16)|(g_<<8)|b;let v=memo.get(key);if(v)return v;const lab=rgbLab([r,g_,b]);let bd=1e9;for(const c of list){const dd=de2000(lab,c.lab);if(dd<bd){bd=dd;v=c}}memo.set(key,v);return v}};
+ const bgLab=o.bg?rgbLab([px[0]|0,px[1]|0,px[2]|0]):null,isBg=new Uint8Array(n);
+ for(let i=0;i<n;i++){if(al[i]<128){isBg[i]=1;continue}if(bgLab&&de2000(rgbLab([px[i*3]|0,px[i*3+1]|0,px[i*3+2]|0]),bgLab)<o.tol)isBg[i]=1}
+ if(o.max<pal.length){const near=mk(pal),cnt=new Map();for(let i=0;i<n;i++){if(isBg[i])continue;const c=near(px[i*3]|0,px[i*3+1]|0,px[i*3+2]|0);cnt.set(c,(cnt.get(c)||0)+1)}const top=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,o.max).map(e=>e[0]);if(top.length)pal=top}
+ const near=mk(pal),out=Array(n).fill(''),k=o.dith===2?0.5:1,buf=px.slice();
+ for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=y*w+xx;if(isBg[i])continue;const r=clamp(Math.round(buf[i*3]),0,255),gg=clamp(Math.round(buf[i*3+1]),0,255),b=clamp(Math.round(buf[i*3+2]),0,255),c=near(r,gg,b);out[i]=c.k;
+  if(o.dith){const er=[(buf[i*3]-c.rgb[0])*k,(buf[i*3+1]-c.rgb[1])*k,(buf[i*3+2]-c.rgb[2])*k];for(const [dx,dy,f] of [[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]]){const X=xx+dx,Y=y+dy;if(X<0||X>=w||Y>=h)continue;const j=Y*w+X;if(isBg[j])continue;buf[j*3]+=er[0]*f;buf[j*3+1]+=er[1]*f;buf[j*3+2]+=er[2]*f}}}
+ IRES={w,h,cells:out,brand:o.brand};const st=icv.parentElement,z=clamp(Math.floor((st.clientWidth-44)/w),2,24),gg2=sizeCv(icv,w*z,h*z);drawPat(gg2,{w,h,cells:out,board:29,done:[]},z,{grid:z>=8});
+ const cn={};out.forEach(v=>{if(v)cn[v]=(cn[v]||0)+1});$('#istat').textContent=`${w}×${h} · ${fmt(out.filter(Boolean).length)} ${t('beads')} · ${Object.keys(cn).length} ${t('colours')} · ${Math.ceil(w/29)*Math.ceil(h/29)} ${t('boards')}`}
+$('#imake').onclick=()=>{if(!IRES)return;const p=newProj($('#iname').value.trim()||t('result'),IRES.w,IRES.h,IRES.brand,29);p.cells=IRES.cells.slice();S.projects[p.id]=p;dirty.add(p.id);queueSave();openProj(p.id);switchTab('design');setZoom(fitZoom($('#stage'),P));toast(t('created'))};
+
+/* ---------- build mode ---------- */
+const bcv=$('#bcv');let bz=LS.get('bz',16),bFocus=null,bDrag=null;
+function boardInfo(){const B=P.board,bx=Math.ceil(P.w/B),by=Math.ceil(P.h/B),i=clamp(P.bsel,0,bx*by-1),x0=(i%bx)*B,y0=Math.floor(i/bx)*B;return{B,bx,by,i,x0,y0,x1:Math.min(P.w,x0+B),y1:Math.min(P.h,y0+B)}}
+function renderBuild(){const b=boardInfo();$('#bBoard').innerHTML=Array.from({length:b.bx*b.by},(_,i)=>`<option value="${i}"${i===b.i?' selected':''}>${esc(t('boardN'))} ${i+1} / ${b.bx*b.by}</option>`).join('');
+ P.row=clamp(P.row,0,b.y1-b.y0-1);const ry=b.y0+P.row;
+ const z=bz,gb=sizeCv(bcv,P.w*z,P.h*z);drawPat(gb,P,z,{sym:$('#bSym').checked,done:true,focus:bFocus,region:b.bx*b.by>1?(x,y)=>x>=b.x0&&x<b.x1&&y>=b.y0&&y<b.y1:null,rowBox:[b.x0,ry,b.x1]});
+ const tot=P.cells.filter(Boolean).length,dn=P.cells.reduce((s,k,i)=>s+(k&&P.done[i]?1:0),0);$('#bBar').style.width=(tot?dn/tot*100:0)+'%';$('#bProg').textContent=`${fmt(dn)} / ${fmt(tot)} ${t('done')} · ${tot?Math.round(dn/tot*100):0}%`;
+ $('#rowT').textContent=`${t('row')} ${P.row+1} ${t('of')} ${b.y1-b.y0}${b.bx*b.by>1?` · ${t('boardN')} ${b.i+1}`:''}`;
+ const runs=[];let last=null;for(let x=b.x0;x<b.x1;x++){const k=P.cells[ry*P.w+x]||'';if(last&&last.k===k)last.n++;else{last={k,n:1};runs.push(last)}}
+ const sm=symMap(P);$('#rowG').innerHTML=runs.some(r=>r.k)?runs.map(r=>r.k&&COL[r.k]?`<span class="run"><span class="bead" style="--c:${COL[r.k].hex}"></span><b>${r.n}×</b> ${esc(COL[r.k].code)} <span class="muted">${esc(nm(COL[r.k]))} [${esc(sm[r.k])}]</span></span>`:`<span class="run" style="padding-left:12px"><b>${r.n}×</b> <span class="muted">${esc(t('empty'))}</span></span>`).join(''):`<span class="muted">${esc(t('rowEmpty'))}</span>`;
+ const per={};P.cells.forEach((k,i)=>{if(!k)return;const o=per[k]||(per[k]={n:0,d:0});o.n++;if(P.done[i])o.d++});
+ $('#bCols').innerHTML=Object.entries(per).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>{const o=COL[k];return o?`<button class="prog${bFocus===k?' on':''}" data-bf="${k}"><span class="bead" style="--c:${o.hex}"></span><span>${esc(o.code)} ${esc(nm(o))} [${esc(sm[k])}]<span class="bar" style="display:block;margin-top:4px"><i style="width:${v.d/v.n*100}%"></i></span></span><span class="num">${v.d}/${v.n}</span></button>`:''}).join('')}
+$('#bBoard').onchange=e=>{P.bsel=+e.target.value;P.row=0;touch();renderBuild()};
+$('#bSym').onchange=renderBuild;$('#bzi').onclick=()=>{bz=clamp(bz+2,4,48);LS.set('bz',bz);renderBuild()};$('#bzo').onclick=()=>{bz=clamp(bz-2,4,48);LS.set('bz',bz);renderBuild()};$('#bfit').onclick=()=>{bz=fitZoom($('#bstage'),P);LS.set('bz',bz);renderBuild()};
+$('#rPrev').onclick=()=>{P.row--;touch();renderBuild()};$('#rNext').onclick=()=>{P.row++;touch();renderBuild()};
+$('#rDone').onclick=()=>{const b=boardInfo(),ry=b.y0+P.row;for(let x=b.x0;x<b.x1;x++){const i=ry*P.w+x;if(P.cells[i])P.done[i]=1}if(P.row<b.y1-b.y0-1)P.row++;touch();renderBuild()};
+$('#bCols').onclick=e=>{const b=e.target.closest('[data-bf]');if(!b)return;bFocus=bFocus===b.dataset.bf?null:b.dataset.bf;renderBuild()};
+$('#bAll').onclick=()=>{bFocus=null;renderBuild()};
+$('#bReset').onclick=async()=>{if(!await modal(`<p>${esc(t('resetProg'))}?</p>`))return;P.done.fill(0);P.row=0;touch();renderBuild()};
+bcv.addEventListener('pointerdown',e=>{const p=cellAt(e,bcv,bz);if(!p)return;const i=p.y*P.w+p.x;if(!P.cells[i])return;e.preventDefault();bcv.setPointerCapture(e.pointerId);bDrag=P.done[i]?0:1;P.done[i]=bDrag;renderBuild()});
+bcv.addEventListener('pointermove',e=>{if(bDrag===null)return;const p=cellAt(e,bcv,bz);if(!p)return;const i=p.y*P.w+p.x;if(P.cells[i]&&P.done[i]!==bDrag){P.done[i]=bDrag;renderBuild()}});
+const bEnd=()=>{if(bDrag!==null){bDrag=null;touch()}};bcv.addEventListener('pointerup',bEnd);bcv.addEventListener('pointercancel',bEnd);
+
+/* ---------- counts & shopping ---------- */
+const PITCH={mini:0.25,midi:0.5,maxi:1};
+function renderCount(){const cn=counts(P),tot=cn.reduce((s,a)=>s+a[1],0),sh=S.shop,B=P.board,boards=Math.ceil(P.w/B)*Math.ceil(P.h/B),pc=PITCH[P.bead]||0.5;
+ let packsAll=0,shortN=0;const rows=cn.map(([k,n])=>{const o=COL[k];if(!o)return'';const need=Math.ceil(n*(1+sh.spare/100)),have=S.inv[k]||0,short=Math.max(0,need-have),packs=short?Math.ceil(short/sh.pack):0;packsAll+=packs;if(short)shortN++;
+  return`<tr class="${short?'short':''}"><td><span class="bead" style="--c:${o.hex}"></span></td><td>${esc(o.code)}</td><td>${esc(nm(o))}</td><td class="num">${fmt(need)}</td><td class="num">${(n/tot*100).toFixed(1)}</td><td class="num">${fmt(have)}</td><td class="num">${short?fmt(short):'✓'}</td><td class="num">${packs||'—'}</td></tr>`});
+ $('#ctab').innerHTML=rows.join('')||`<tr><td colspan="8" class="muted">${esc(t('usedEmpty'))}</td></tr>`;
+ const mins=tot/Math.max(1,sh.speed),tm=mins>=60?`${Math.floor(mins/60)} ${t('hr')} ${Math.round(mins%60)} ${t('min')}`:`${Math.ceil(mins)} ${t('min')}`;
+ const k=[[fmt(tot),t('total')+' '+t('beads')],[cn.length,t('colours')],[`${(P.w*pc).toFixed(1)} × ${(P.h*pc).toFixed(1)} ${t('cm')}`,t('size')],[boards,t('boards')+` (${B}×${B})`],[tm,t('timeEst')],[shortN?`${shortN} · ${packsAll} ${t('packs')}`:'✓',t('shortAll')],['฿'+fmt(packsAll*sh.price),t('cost')]];
+ $('#kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+ $('#beadT').value=P.bead;$('#spare').value=sh.spare;$('#packSize').value=sh.pack;$('#packPrice').value=sh.price;$('#speed').value=sh.speed}
+$('#beadT').onchange=e=>{P.bead=e.target.value;touch();renderCount()};
+[['#spare','spare'],['#packSize','pack'],['#packPrice','price'],['#speed','speed']].forEach(([s,k])=>$(s).onchange=e=>{const v=Math.max(k==='spare'||k==='price'?0:1,+e.target.value||0);S.shop[k]=v;touchSet();renderCount()});
+$('#copyList').onclick=()=>{const sh=S.shop,lines=[`${t('shopTitle')} — ${P.name} (${brandName(P.brand)})`];for(const [k,n] of counts(P)){const o=COL[k];if(!o)continue;const need=Math.ceil(n*(1+sh.spare/100)),short=Math.max(0,need-(S.inv[k]||0));lines.push(`${o.code} ${nm(o)}: ${t('need')} ${need}, ${t('have')} ${S.inv[k]||0}${short?`, ${t('short')} ${short} → ${Math.ceil(short/sh.pack)} ${t('packs')}`:' ✓'}`)}copyText(lines.join('\n'))};
+$('#deduct').onclick=async()=>{if(!await modal(`<p>${esc(t('deductQ'))}</p>`))return;for(const [k,n] of counts(P))S.inv[k]=Math.max(0,(S.inv[k]||0)-n);touchSet();renderCount();toast(t('deducted'))};
+
+/* ---------- inventory ---------- */
+function renderInv(){const b=$('#invBrand').value||P.brand,q=$('#invQ').value.trim().toLowerCase(),own=$('#invOwned').checked,use={};P.cells.forEach(k=>{if(k)use[k]=(use[k]||0)+1});
+ const list=BR[b].filter(o=>(!q||o.code.toLowerCase().includes(q)||o.en.toLowerCase().includes(q)||o.th.includes(q))&&(!own||(S.inv[o.k]||0)>0));
+ $('#itab').innerHTML=list.map(o=>{const h=S.inv[o.k]||0,low=h>0&&h<S.lowAt;return`<tr class="${low?'short':''}"><td><span class="bead" style="--c:${o.hex}"></span></td><td>${esc(o.code)}</td><td>${esc(nm(o))}</td><td class="num"><input type="number" min="0" value="${h}" data-inv="${o.k}" aria-label="${esc(o.code)}"></td><td class="num"><button class="btn sm" data-q="${o.k}" data-n="500">+500</button> <button class="btn sm" data-q="${o.k}" data-n="1000">+1000</button></td><td class="num">${use[o.k]?fmt(use[o.k]):''}</td></tr>`}).join('')||`<tr><td colspan="6" class="muted">—</td></tr>`;
+ const all=BR[b],owned=all.filter(o=>(S.inv[o.k]||0)>0);$('#invK').innerHTML=[[`${owned.length} / ${all.length}`,t('ownedK')],[fmt(owned.reduce((s,o)=>s+S.inv[o.k],0)),t('beadsK')],[owned.filter(o=>S.inv[o.k]<S.lowAt).length,t('lowK')]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');$('#lowAt').value=S.lowAt}
+$('#invBrand').onchange=renderInv;$('#invQ').oninput=renderInv;$('#invOwned').onchange=renderInv;$('#lowAt').onchange=e=>{S.lowAt=Math.max(0,+e.target.value||0);touchSet();renderInv()};
+$('#itab').addEventListener('change',e=>{const k=e.target.dataset.inv;if(!k)return;S.inv[k]=Math.max(0,Math.round(+e.target.value||0));touchSet();renderInv()});
+$('#itab').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;S.inv[b.dataset.q]=(S.inv[b.dataset.q]||0)+ +b.dataset.n;touchSet();renderInv()});
+
+/* ---------- ironing ---------- */
+function melt(){const mk=(hole,label)=>`<div><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#3b8dd3"/><circle cx="24" cy="22" r="6" fill="rgba(255,255,255,.35)"/>${hole?`<circle cx="32" cy="32" r="${hole}" fill="var(--bg)"/>`:''}</svg><div style="max-width:150px">${esc(label)}</div></div>`;
+ const h=[[11,'fuse1'],[6,'fuse2'],[0,'fuse3']];$('#meltEn').innerHTML=h.map(([a,k])=>mk(a,TX.en[k])).join('');$('#meltTh').innerHTML=h.map(([a,k])=>mk(a,TX.th[k])).join('')}
+let tmLeft=15,tmSet=15,tmRun=0,tmEnd=0,ac=null;
+const showT=()=>{$('#tm').textContent=`${Math.floor(tmLeft/60)}:${String(Math.ceil(tmLeft%60)%60===0&&tmLeft%60>0?0:Math.ceil(tmLeft)%60).padStart(2,'0')}`};
+function fmtT(){const s=Math.ceil(tmLeft);$('#tm').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+function beep(){try{ac=ac||new AudioContext();[0,0.25,0.5].forEach(d=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=880;v.gain.value=0.2;o.connect(v);v.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+0.15)})}catch(e){}}
+function tick(){if(!tmRun)return;tmLeft=Math.max(0,(tmEnd-Date.now())/1000);fmtT();if(tmLeft<=0){tmRun=0;$('#tGo').textContent=t('start');beep();return}requestAnimationFrame(tick)}
+$$('[data-t]').forEach(b=>b.onclick=()=>{tmSet=tmLeft=+b.dataset.t;tmRun=0;$('#tGo').textContent=t('start');fmtT()});
+$('#tGo').onclick=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}if(tmRun){tmRun=0;$('#tGo').textContent=t('start');return}if(tmLeft<=0)tmLeft=tmSet;tmEnd=Date.now()+tmLeft*1000;tmRun=1;$('#tGo').textContent=t('pause');tick()};
+$('#tStop').onclick=()=>{tmRun=0;tmLeft=tmSet;$('#tGo').textContent=t('start');fmtT()};
+
+/* ---------- projects ---------- */
+function renderProjSel(){$('#projSel').innerHTML=Object.values(S.projects).sort((a,b)=>b.updated-a.updated).map(p=>`<option value="${esc(p.id)}"${p.id===S.cur?' selected':''}>${esc(p.name)}</option>`).join('')}
+function renderProjs(){const list=Object.values(S.projects).sort((a,b)=>b.updated-a.updated);
+ $('#projs').innerHTML=list.map(p=>`<div class="pcard${p.id===S.cur?' cur':''}"><canvas data-th="${esc(p.id)}"></canvas><b>${esc(p.name)}</b><span class="muted">${p.w}×${p.h} · ${esc(brandName(p.brand))} · ${fmt(p.cells.filter(Boolean).length)} ${esc(t('beads'))}${p.sample?' · '+esc(t('sampleNote')):''}<br>${esc(t('updated'))}: ${esc(new Date(p.updated).toLocaleString(S.lang==='th'?'th-TH':'en-GB',{dateStyle:'medium',timeStyle:'short'}))}</span><div class="row"><button class="btn sm pri" data-po="${esc(p.id)}">${esc(t('open'))}</button><button class="btn sm" data-pd="${esc(p.id)}">${esc(t('dup'))}</button><button class="btn sm" data-pr="${esc(p.id)}">${esc(t('rename'))}</button><button class="btn sm" data-pe="${esc(p.id)}">${esc(t('exportJ'))}</button><button class="btn sm warn" data-px="${esc(p.id)}">${esc(t('del'))}</button></div></div>`).join('');
+ for(const c of $$('[data-th]')){const p=S.projects[c.dataset.th];if(!p)continue;const z=Math.max(1,Math.floor(Math.min(240/p.w,180/p.h)));const gt=sizeCv(c,p.w*z,p.h*z);c.style.width='';c.style.height='';drawPat(gt,fixProj(p),z,{flat:true,grid:false})}}
+$('#projs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.po||b.dataset.pd||b.dataset.pr||b.dataset.pe||b.dataset.px,p=S.projects[id];if(!p)return;
+ if(b.dataset.po){openProj(id);switchTab('design')}
+ else if(b.dataset.pd){const c=JSON.parse(JSON.stringify(p));c.id=uid();c.name=t('copyOf',{n:p.name});c.updated=Date.now();delete c.sample;S.projects[c.id]=c;dirty.add(c.id);queueSave();renderProjs();renderProjSel()}
+ else if(b.dataset.pr){if(!await modal(`<label class="f"><span>${esc(t('pname'))}</span><input type="text" id="rn" value="${esc(p.name)}"></label>`))return;p.name=$('#rn').value.trim().slice(0,60)||p.name;p.updated=Date.now();delete p.sample;dirty.add(id);queueSave();renderProjs();renderProjSel();if(P&&P.id===id)status()}
+ else if(b.dataset.pe){saveFile((p.name.replace(/[^\w฀-๿ -]/g,'')||'bead-project')+'.json',new Blob([JSON.stringify({beadStudio:1,project:p})],{type:'application/json'}),'json')}
+ else if(b.dataset.px){if(!await modal(`<p>${esc(t('delQ',{n:p.name}))}</p>`,{ok:t('del')}))return;delete S.projects[id];remoteDel(id);if(!Object.keys(S.projects).length){const n=newProj('Untitled',29,29,'hama',29);S.projects[n.id]=n;dirty.add(n.id)}queueSave();if(S.cur===id)openProj(Object.keys(S.projects)[0]);else{renderProjs();renderProjSel()}}});
+$('#nPre').onchange=e=>{const v=e.target.value;if(v==='custom')return;const [w,h]=v.split('x').map(Number);$('#nW').value=w;$('#nH').value=h;$('#nB').value=v==='14x14'?14:29};
+$('#nGo').onclick=()=>{const w=clamp(+$('#nW').value||29,1,300),h=clamp(+$('#nH').value||29,1,300),p=newProj($('#nName').value.trim().slice(0,60)||`${w}×${h}`,w,h,$('#nBrand').value,clamp(+$('#nB').value||29,5,100));S.projects[p.id]=p;dirty.add(p.id);queueSave();$('#nName').value='';openProj(p.id);switchTab('design');setZoom(fitZoom($('#stage'),P));toast(t('created'))};
+$('#impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text()),p=o.project||o;if(!p||!Array.isArray(p.cells)||!(p.w>0)||!(p.h>0)||p.cells.length!==p.w*p.h)throw 0;
+ const n={id:uid(),name:String(p.name||'Imported').slice(0,60),w:p.w|0,h:p.h|0,brand:['hama','perler','custom'].includes(p.brand)?p.brand:'hama',bead:['mini','midi','maxi'].includes(p.bead)?p.bead:'midi',board:clamp(p.board|0||29,5,100),cells:p.cells.map(k=>typeof k==='string'&&COL[k]?k:''),done:[],updated:Date.now(),row:0,bsel:0};
+ S.projects[n.id]=fixProj(n);dirty.add(n.id);queueSave();openProj(n.id);switchTab('design');toast(t('imported'))}catch(_){toast(t('importBad'))}};
+$('#projSel').onchange=e=>openProj(e.target.value);
+
+/* ---------- shell ---------- */
+function switchTab(v){S.tab=v;for(const b of $$('#tabs button'))b.classList.toggle('on',b.dataset.v===v);for(const s of $$('.view'))s.classList.toggle('on',s.id==='v-'+v);savePrefs();renderTab()}
+function renderTab(){if(!P)return;const v=S.tab;if(v==='design'){draw();renderSide();status()}else if(v==='build')renderBuild();else if(v==='count')renderCount();else if(v==='inv')renderInv();else if(v==='proj')renderProjs();else if(v==='image'){ilabels();if(IMG)convertImg()}}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)switchTab(b.dataset.v)};
+function brandOpts(sel){return['hama','perler','custom'].map(b=>`<option value="${b}"${b===sel?' selected':''}>${esc(brandName(b))}</option>`).join('')}
+function renderAll(){applyLang();renderTools();renderProjSel();$('#ibrand').innerHTML=brandOpts($('#ibrand').value||P.brand);$('#nBrand').innerHTML=brandOpts($('#nBrand').value||'hama');$('#invBrand').innerHTML=brandOpts($('#invBrand').value||P.brand);
+ $('#zoom').value=S.zoom;$('#mx').checked=S.mx;$('#my').checked=S.my;$('#gridT').checked=S.grid;$('#symT').checked=S.sym;$('#look').value=S.look;melt();fmtT();switchTab(S.tab)}
+$('#lang').onchange=e=>{S.lang=e.target.value;savePrefs();renderAll()};
+let toastT=0;function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2000)}
+function modal(html,o={}){return new Promise(res=>{const m=$('#modal');$('#mbody').innerHTML=html;$('#mok').textContent=o.ok||t('ok');$('#mcancel').textContent=t('cancel');m.hidden=false;const f=$('#mbody').querySelector('input,select');(f||$('#mok')).focus();
+ const done=v=>{m.hidden=true;$('#mok').onclick=$('#mcancel').onclick=null;document.removeEventListener('keydown',kd,true);res(v)},kd=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}else if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();e.stopPropagation();done(true)}};
+ document.addEventListener('keydown',kd,true);$('#mok').onclick=()=>done(true);$('#mcancel').onclick=()=>done(false)})}
+const ro=new ResizeObserver(()=>{if(S.tab==='image'&&IRES)convertSoon()});ro.observe($('#v-image'));
+window.addEventListener('beforeunload',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+const themeMo=new MutationObserver(()=>renderTab());themeMo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>renderTab());
+window.addEventListener('load',()=>renderTab());if(document.fonts)document.fonts.ready.then(()=>renderTab());
+openProj(S.cur);
+if(S.zoom===18&&P.sample)setZoom(fitZoom($('#stage'),P));
+setSync(false);connect();
+}
+</script>
+</body>
+</html>
