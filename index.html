@@ -475,8 +475,9 @@ const byColour=l=>l.slice().sort((a,b)=>FAM.indexOf(fam(a))-FAM.indexOf(fam(b))|
 /* storage boxes: S.boxes[brand] = colour keys in the order the boxes stand on the shelf */
 function boxNo(k){const o=COL[k],a=o&&S.boxes&&S.boxes[o.brand];const i=a?a.indexOf(k):-1;return i+1}
 /* every colour in a pattern always gets a box: first time from stock (sorted by colour), then new colours go at the end */
+const boxBase=b=>{const own=BR[b].filter(o=>(S.inv[o.k]||0)>0);return byColour(own.length?own:BR[b])};
 function ensureBoxes(p){const b=p.brand;let a=S.boxes[b]||[],ch=false;
- if(!a.length){a=byColour(BR[b].filter(o=>(S.inv[o.k]||0)>0)).map(o=>o.k);ch=a.length>0}
+ if(!a.length){a=boxBase(b).map(o=>o.k);ch=a.length>0}
  const miss=byColour([...new Set(p.cells)].map(k=>COL[k]).filter(o=>o&&o.brand===b&&!a.includes(o.k)));
  if(miss.length){a=a.concat(miss.map(o=>o.k));ch=true}if(ch){S.boxes[b]=a;touchSet()}}
 const boxPos=n=>{const sl=Math.max(1,S.slots|0||1);return sl===1?{b:n,c:0}:{b:Math.ceil(n/sl),c:(n-1)%sl+1}};
@@ -771,8 +772,8 @@ function renderBoxes(b,owned){const a=(S.boxes[b]||[]).filter(k=>COL[k]),miss=ow
  $('#boxGo').textContent=t(a.length?'boxRe':'boxGo');$('#boxAdd').hidden=!a.length||!miss.length;$('#boxAdd').textContent=t('boxAdd',{n:miss.length});
  $('#slots').value=S.slots;
  $('#boxes').innerHTML=a.length?a.map((k,i)=>{const o=COL[k],q=boxPos(i+1),head=q.c===1?`<h4 class="bh">${esc(t('boxN',{n:q.b}))} · ${esc(t('boxFirst',{c:o.code+' '+nm(o)}))}</h4>`:'';return`${head}<div${q.c===1?' class="first"':''}><b>${q.c||i+1}</b><span class="bead" style="--c:${o.hex}"></span><span>${esc(o.code)}<br><span class="muted">${esc(nm(o))}</span></span></div>`}).join(''):`<p class="muted" style="grid-column:1/-1">${esc(t(owned.length?'boxNone':'boxNoStock'))}</p>`}
-$('#boxGo').onclick=async()=>{const b=$('#invBrand').value||P.brand,owned=BR[b].filter(o=>(S.inv[o.k]||0)>0);if(!owned.length){toast(t('boxNoStock'));return}
- if((S.boxes[b]||[]).length&&!await modal(`<p>${esc(t('boxQ'))}</p>`))return;S.boxes[b]=byColour(owned).map(o=>o.k);touchSet();renderInv();toast(t('boxDone',{n:owned.length}))};
+$('#boxGo').onclick=async()=>{const b=$('#invBrand').value||P.brand,base=boxBase(b);
+ if((S.boxes[b]||[]).length&&!await modal(`<p>${esc(t('boxQ'))}</p>`))return;S.boxes[b]=base.map(o=>o.k);touchSet();renderInv();toast(t('boxDone',{n:base.length}))};
 $('#slots').onchange=e=>{S.slots=Math.max(1,Math.round(+e.target.value||1));touchSet();renderInv()};
 $('#boxAdd').onclick=()=>{const b=$('#invBrand').value||P.brand,a=S.boxes[b]||[];S.boxes[b]=a.concat(byColour(BR[b].filter(o=>(S.inv[o.k]||0)>0&&!a.includes(o.k))).map(o=>o.k));touchSet();renderInv()};
 $('#invBrand').onchange=renderInv;$('#invQ').oninput=renderInv;$('#invOwned').onchange=renderInv;$('#lowAt').onchange=e=>{S.lowAt=Math.max(0,+e.target.value||0);touchSet();renderInv()};
